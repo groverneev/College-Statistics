@@ -24,7 +24,7 @@ export default function HomeSavedSchools({ schools: schoolMap }: HomeSavedSchool
   if (!isLoggedIn || savedSchools.length === 0) return null;
 
   return (
-    <div className="max-w-6xl mx-auto px-6 sm:px-4 -mt-8 pb-10 sm:pb-12">
+    <div className="relative max-w-6xl mx-auto px-6 sm:px-4 -mt-8 pb-10 sm:pb-12">
       <div className="flex items-baseline justify-between mb-5">
         <h2 className="section-label">Your schools</h2>
         <Link href="/my-schools" className="browse-all-btn">
