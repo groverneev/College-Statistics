@@ -91,7 +91,7 @@ Use the school's official primary color, the two-letter state of the main campus
 
 ## 9. Report
 
-Report the years published, the years missing and why, every value you resolved by hand (with page numbers), and any remaining warnings. Do not commit unless asked.
+Report the years published, the years missing and why, every value you resolved by hand (with page numbers), and any remaining warnings.
 
 Known site conventions the validator will not catch: costs come from whatever year G1 prints (often the next year, or the current year when the next is "not available"); aid figures use the full-time undergraduate H2 column, and H2 row A often exceeds B1 because it counts a different term.
 

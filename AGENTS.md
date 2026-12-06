@@ -5,10 +5,10 @@ Next.js application for publishing Common Data Set statistics.
 ## Project Rules
 
 - Work directly in the main repository; do not create git worktrees.
-- Commit only when asked. Do not add a `Co-Authored-By: __model_name__` trailer.
+- Do not add a `Co-Authored-By: __model_name__` trailer to commits.
 - To add a college or new CDS years, follow `.claude/skills/add-college/SKILL.md`.
 - Do not write data-update notes or reports anywhere in the repo (no `docs/` files). Summarize what you did in your final message only.
-- Never show data-source, attribution, or methodology text on the site: no "Data sources" sections, source links, "Source: CDS…/IPEDS…" labels, footnotes, or caveat text under charts (e.g. explaining what net price covers). Do not add `sources`/`notes` fields to school JSON or the schema for this purpose. Just publish the numbers. Why: it adds clutter that no outside visitor cares about.
+- Don't clutter pages with source or methodology info (source labels, footnotes, caveats under charts). Ask before adding any.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
