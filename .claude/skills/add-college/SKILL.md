@@ -48,9 +48,9 @@ This writes per-page text, PNGs for the listed sections, and `index.json` mappin
 
 For each year, in parallel:
 - **Claude**: launch a general-purpose subagent with `model: "sonnet"` (Sonnet 5.5) whose prompt is the output of `python -I scripts/cds/prompt.py <slug> <year> --extractor claude`. It writes `College-Data/<slug>/extract/<year>.claude.json`. Run up to 4 subagents at once. Use only Sonnet 5.5 for these subagents.
-- **Gemini** (a different model family, so its mistakes are not correlated): `python -I scripts/cds/crosscheck.py <slug> <year>` writes `<year>.gemini.json` using Gemini 4 Neon through the Gemini CLI (`--model` overrides the model ID). Run it in the background while the Claude subagents work.
+- **Gemini** (a different model family, so its mistakes are not correlated): start a T3 Code `delegate_task` with provider `antigravity`, model `gemini-4-neon`, runtime mode `full-access`, in this repo (no worktree), whose task is the output of `python -I scripts/cds/prompt.py <slug> <year> --extractor gemini`. It writes `<year>.gemini.json`. Start these alongside the Claude subagents. Outside T3 Code, run `python -I scripts/cds/crosscheck.py <slug> <year>` instead, which does the same through the Gemini CLI.
 
-If the Gemini CLI is missing, not signed in, or fails, stop and tell the user instead of substituting another model.
+If Gemini is unavailable or fails, stop and tell the user instead of substituting another model.
 
 ## 6. Reconcile
 
