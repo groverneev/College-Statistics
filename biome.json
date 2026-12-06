@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!src/data/**/*.json", "!src/data/csu/generated.ts", "!.claude", "!.cache"]
+    "includes": ["**", "!src/data/**/*.json", "!src/data/csu/generated.ts", "!.claude", "!skills", "!.cache"]
   },
   "formatter": {
     "indentStyle": "space",

@@ -6,7 +6,7 @@ Next.js application for publishing Common Data Set statistics.
 
 - Work directly in the main repository; do not create git worktrees.
 - Do not add a `Co-Authored-By: __model_name__` trailer to commits.
-- To add a college or new CDS years, follow `.claude/skills/add-college/SKILL.md`.
+- To add a college or new CDS years, follow `skills/add-college/SKILL.md`.
 - Do not write data-update notes or reports anywhere in the repo (no `docs/` files). Summarize what you did in your final message only.
 - Don't clutter pages with source or methodology info (source labels, footnotes, caveats under charts). Ask before adding any.
 
