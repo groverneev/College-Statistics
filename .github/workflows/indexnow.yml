@@ -1,0 +1,91 @@
+# Tells Bing, Yandex, and other IndexNow search engines which pages changed after each production deploy.
+# Pages are compared by a hash of their HTML (scripts/styles stripped), so only new or edited pages are sent.
+name: IndexNow
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Submit every URL in the sitemap, even unchanged ones
+        type: boolean
+        default: false
+
+concurrency: indexnow
+
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-latest
+    env:
+      HOST: collegestatistics.org
+      KEY: d7089004e22a4b88d5119315dc7dd44a
+      SITEMAP: https://collegestatistics.org/sitemap.xml
+      SUBMIT_ALL: ${{ inputs.all || 'false' }}
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+      - name: Submit changed URLs
+        run: |
+          cat > indexnow.mjs <<'JS'
+          import { createHash } from "node:crypto";
+          import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+          const { HOST, KEY, SITEMAP, SUBMIT_ALL } = process.env;
+          const cacheFile = ".indexnow/hashes.json";
+          const prev = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, "utf8")) : {};
+
+          async function locs(url) {
+            const xml = await (await fetch(url)).text();
+            const found = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+            return /<sitemapindex/.test(xml) ? (await Promise.all(found.map(locs))).flat() : found;
+          }
+          const normalize = (html) =>
+            html
+              .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+              .replace(/<style\b[\s\S]*?<\/style>/gi, "")
+              .replace(/<link\b[^>]*>/gi, "")
+              .replace(/\s+/g, " ");
+
+          const urls = [...new Set(await locs(SITEMAP))];
+          const next = {};
+          const changed = [];
+          for (let i = 0; i < urls.length; i += 8) {
+            await Promise.all(
+              urls.slice(i, i + 8).map(async (url) => {
+                const res = await fetch(url);
+                if (!res.ok) return console.log(`skip ${res.status} ${url}`);
+                next[url] = createHash("sha256").update(normalize(await res.text())).digest("hex");
+                if (SUBMIT_ALL === "true" || prev[url] !== next[url]) changed.push(url);
+              }),
+            );
+          }
+          console.log(`${urls.length} URLs in sitemap, ${changed.length} new or changed`);
+          for (let i = 0; i < changed.length; i += 10000) {
+            const res = await fetch("https://api.indexnow.org/indexnow", {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: JSON.stringify({
+                host: HOST,
+                key: KEY,
+                keyLocation: `https://${HOST}/${KEY}.txt`,
+                urlList: changed.slice(i, i + 10000),
+              }),
+            });
+            console.log(`IndexNow responded ${res.status}`);
+            if (!res.ok && res.status !== 202) {
+              console.log(await res.text());
+              process.exit(1);
+            }
+          }
+          changed.forEach((url) => console.log(`  ${url}`));
+          mkdirSync(".indexnow", { recursive: true });
+          writeFileSync(cacheFile, JSON.stringify(next));
+          JS
+          node indexnow.mjs
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}
