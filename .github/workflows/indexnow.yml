@@ -13,6 +13,10 @@ on:
 
 concurrency: indexnow
 
+permissions:
+  actions: read
+  contents: read
+
 jobs:
   submit:
     if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
@@ -23,11 +27,13 @@ jobs:
       SITEMAP: https://collegestatistics.org/sitemap.xml
       SUBMIT_ALL: ${{ inputs.all || 'false' }}
     steps:
-      - uses: actions/cache/restore@v4
-        with:
-          path: .indexnow
-          key: indexnow-${{ github.run_id }}
-          restore-keys: indexnow-
+      # actions/cache does not run on deployment_status events, so page hashes are kept as an artifact instead.
+      - name: Download previous page hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh run list -R "$GITHUB_REPOSITORY" -w IndexNow -s success -L 1 --json databaseId --jq ".[0].databaseId")
+          if [ -n "$prev" ]; then gh run download "$prev" -R "$GITHUB_REPOSITORY" -n indexnow-hashes -D .indexnow || echo "No previous hashes"; fi
       - name: Submit changed URLs
         run: |
           cat > indexnow.mjs <<'JS'
@@ -85,7 +91,8 @@ jobs:
           writeFileSync(cacheFile, JSON.stringify(next));
           JS
           node indexnow.mjs
-      - uses: actions/cache/save@v4
+      - uses: actions/upload-artifact@v4
         with:
-          path: .indexnow
-          key: indexnow-${{ github.run_id }}
+          name: indexnow-hashes
+          path: .indexnow/hashes.json
+          retention-days: 90
