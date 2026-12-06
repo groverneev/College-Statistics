@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "@/lib/auth-client";
+import type { SchoolCardData } from "@/data/schools";
 import type { AdmissionsFactorImportance, SchoolData } from "@/lib/types";
 import { formatNumber, formatPercent, latestReported } from "@/utils/dataHelpers";
 import {
@@ -22,6 +23,8 @@ interface SchoolPageClientProps {
   schoolData: SchoolData;
   schoolColor: string;
   summary: string[];
+  changes: string[];
+  similarSchools: SchoolCardData[];
 }
 
 type AdmissionsFactorRow = [label: string, importance: AdmissionsFactorImportance];
@@ -104,6 +107,8 @@ export default function SchoolPageClient({
   schoolData,
   schoolColor,
   summary,
+  changes,
+  similarSchools,
 }: SchoolPageClientProps) {
   const { data: session } = useSession();
   const { hasNote } = useNotes();
@@ -261,6 +266,14 @@ export default function SchoolPageClient({
               {schoolData.name} Admissions at a Glance
             </h2>
             <p className="text-gray-600 leading-relaxed">{summary.join(" ")}</p>
+            {changes.length > 0 && (
+              <>
+                <h3 className="text-base font-semibold text-gray-800 mt-5 mb-2">
+                  How {schoolData.name} Has Changed
+                </h3>
+                <p className="text-gray-600 leading-relaxed">{changes.join(" ")}</p>
+              </>
+            )}
           </section>
         )}
 
@@ -427,6 +440,33 @@ export default function SchoolPageClient({
             </div>
           )}
         </div>
+
+        {similarSchools.length > 0 && (
+          <section className="card p-4 sm:p-6 mt-8" style={{ backgroundColor: "#ffffff" }}>
+            <h2 className="text-lg font-semibold text-gray-800 mb-1">
+              Compare {schoolData.name} With Similar Schools
+            </h2>
+            <p className="text-sm text-gray-600 mb-4">
+              Colleges with a similar acceptance rate, type, and location.
+            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {similarSchools.map((school) => (
+                <li key={school.slug}>
+                  <Link
+                    href={`/${school.slug}`}
+                    className="flex h-full min-h-11 flex-col justify-center rounded-lg border border-gray-200 border-l-4 px-3 py-2 transition-colors hover:bg-gray-50"
+                    style={{ borderLeftColor: school.color }}
+                  >
+                    <span className="font-medium text-gray-800 leading-snug">{school.name}</span>
+                    <span className="text-sm text-gray-500">
+                      {formatPercent(school.acceptanceRate)} acceptance rate
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

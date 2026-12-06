@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSchoolColor, schoolDataMap } from "@/data/schools";
+import { getSchoolColor, schoolCardMap, schoolCards, schoolDataMap } from "@/data/schools";
 import { pageMetadata } from "@/lib/seo";
 import { getLatestYear } from "@/utils/dataHelpers";
+import { buildSchoolChanges, buildSchoolRankings, getSimilarSchools } from "@/utils/schoolInsights";
 import { buildSchoolDescription, buildSchoolSummary } from "@/utils/schoolSummary";
 import SchoolPageClient from "./SchoolPageClient";
 
@@ -39,12 +40,17 @@ export default async function SchoolPage({ params }: PageProps) {
   }
 
   const schoolColor = getSchoolColor(schoolData.slug);
+  const card = schoolCardMap[schoolData.slug];
+  const rankings = card ? buildSchoolRankings(card, schoolCards) : [];
+  const similarSchools = card ? getSimilarSchools(card, schoolCards) : [];
 
   return (
     <SchoolPageClient
       schoolData={schoolData}
       schoolColor={schoolColor}
-      summary={buildSchoolSummary(schoolData)}
+      summary={[...buildSchoolSummary(schoolData), ...rankings]}
+      changes={buildSchoolChanges(schoolData)}
+      similarSchools={similarSchools}
     />
   );
 }
