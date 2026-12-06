@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/HoverLink";
 import SaveSchoolButton from "@/components/SaveSchoolButton";
 import type { SchoolCardData } from "@/data/schools";
 import { formatNumber, formatPercent } from "@/utils/dataHelpers";

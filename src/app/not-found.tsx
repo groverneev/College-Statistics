@@ -1,8 +1,14 @@
-import Link from "next/link";
+import Link from "@/components/HoverLink";
+
+// School URLs are lowercase. Sending /MIT to /mit here keeps a proxy from running on every request.
+const LOWERCASE_REDIRECT =
+  "var p=location.pathname,l=p.toLowerCase();if(p!==l)location.replace(l+location.search+location.hash)";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: constant inline script */}
+      <script dangerouslySetInnerHTML={{ __html: LOWERCASE_REDIRECT }} />
       <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-16 px-4 text-center text-white">
         <div className="text-8xl font-bold mb-4 text-gray-400">404</div>
         <h1 className="text-3xl md:text-4xl font-bold mb-3">Page Not Found</h1>

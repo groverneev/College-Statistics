@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import SchoolSearchResults, { searchSchools } from "@/components/SchoolSearchResults";
-import type { SearchableSchool } from "@/data/schools";
-
-interface HeaderSearchProps {
-  schools: SearchableSchool[];
-}
+import { loadSearchIndex, useSearchIndex } from "@/lib/searchIndex";
 
 function SearchIcon({ className }: { className: string }) {
   return (
@@ -22,7 +18,7 @@ function SearchIcon({ className }: { className: string }) {
   );
 }
 
-export default function HeaderSearch({ schools }: HeaderSearchProps) {
+export default function HeaderSearch() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -53,6 +49,7 @@ export default function HeaderSearch({ schools }: HeaderSearchProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        onPointerEnter={() => loadSearchIndex().catch(() => {})}
         aria-label="Search colleges"
         title="Search colleges (/)"
         className="flex h-9 w-12 items-center justify-center rounded-full border border-black/10 bg-white text-gray-500 hover:text-gray-900 hover:border-black/20 transition-colors"
@@ -60,18 +57,19 @@ export default function HeaderSearch({ schools }: HeaderSearchProps) {
         <SearchIcon className="w-4 h-4" />
       </button>
 
-      {open && <SearchDialog schools={schools} onClose={() => setOpen(false)} />}
+      {open && <SearchDialog onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function SearchDialog({ schools, onClose }: { schools: SearchableSchool[]; onClose: () => void }) {
+function SearchDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const schools = useSearchIndex(true);
 
-  const results = searchSchools(schools, query);
+  const results = schools ? searchSchools(schools, query) : [];
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -141,13 +139,17 @@ function SearchDialog({ schools, onClose }: { schools: SearchableSchool[]; onClo
           />
         </div>
 
-        <SchoolSearchResults
-          results={results}
-          query={query}
-          highlightedIndex={highlightedIndex}
-          onHighlight={setHighlightedIndex}
-          onSelect={navigateToSchool}
-        />
+        {schools ? (
+          <SchoolSearchResults
+            results={results}
+            query={query}
+            highlightedIndex={highlightedIndex}
+            onHighlight={setHighlightedIndex}
+            onSelect={navigateToSchool}
+          />
+        ) : (
+          <div className="px-4 py-8 text-center text-gray-500">Loading colleges…</div>
+        )}
       </div>
     </div>
   );

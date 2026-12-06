@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/HoverLink";
 import { allSchools } from "@/data/schools";
 import { pageMetadata } from "@/lib/seo";
 

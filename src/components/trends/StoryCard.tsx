@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/HoverLink";
 import type { TrendMeta } from "@/data/trends/index";
 
 function formatDate(iso: string) {

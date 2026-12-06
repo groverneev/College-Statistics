@@ -1,6 +1,6 @@
 import SearchBar from "@/components/SearchBar";
 import SortableSchools from "@/components/SortableSchools";
-import { allSchools, schoolCards, searchableSchools } from "@/data/schools";
+import { allSchools, schoolCards } from "@/data/schools";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -17,7 +17,7 @@ export default function BrowseSchoolsPage() {
         <p className="text-gray-300 text-lg max-w-2xl mx-auto mb-6">
           Explore Common Data Set metrics across top universities.
         </p>
-        <SearchBar schools={searchableSchools} />
+        <SearchBar />
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-12">

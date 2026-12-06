@@ -3,21 +3,18 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import SchoolSearchResults, { searchSchools } from "@/components/SchoolSearchResults";
-import type { SearchableSchool } from "@/data/schools";
+import { loadSearchIndex, useSearchIndex } from "@/lib/searchIndex";
 
-interface SearchBarProps {
-  schools: SearchableSchool[];
-}
-
-export default function SearchBar({ schools }: SearchBarProps) {
+export default function SearchBar() {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const schools = useSearchIndex(isOpen);
 
-  const results = searchSchools(schools, query);
+  const results = schools ? searchSchools(schools, query) : [];
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -92,6 +89,7 @@ export default function SearchBar({ schools }: SearchBarProps) {
             setIsOpen(true);
           }}
           onKeyDown={handleKeyDown}
+          onPointerEnter={() => loadSearchIndex().catch(() => {})}
           onFocus={() => setIsOpen(true)}
           onClick={() => setIsOpen(true)}
           placeholder="Search for a college..."
@@ -102,13 +100,17 @@ export default function SearchBar({ schools }: SearchBarProps) {
 
       {isOpen && (
         <div className="absolute top-full left-0 right-0 mt-2 overflow-hidden rounded-2xl bg-white text-left shadow-xl z-50">
-          <SchoolSearchResults
-            results={results}
-            query={query}
-            highlightedIndex={highlightedIndex}
-            onHighlight={setHighlightedIndex}
-            onSelect={navigateToSchool}
-          />
+          {schools ? (
+            <SchoolSearchResults
+              results={results}
+              query={query}
+              highlightedIndex={highlightedIndex}
+              onHighlight={setHighlightedIndex}
+              onSelect={navigateToSchool}
+            />
+          ) : (
+            <div className="px-4 py-8 text-center text-gray-500">Loading colleges…</div>
+          )}
         </div>
       )}
     </div>

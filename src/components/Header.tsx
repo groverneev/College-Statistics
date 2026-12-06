@@ -1,15 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/HoverLink";
 import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import HeaderSearch from "@/components/HeaderSearch";
 import { useSavedSchools } from "@/components/SavedSchoolsContext";
-import type { SearchableSchool } from "@/data/schools";
-import { signInWithGoogle, signOut, useSession } from "@/lib/auth-client";
+import { useSession } from "@/components/SessionProvider";
+import { signInWithGoogle, signOut } from "@/lib/auth-client";
 
-export default function Header({ schools }: { schools: SearchableSchool[] }) {
+export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -119,7 +119,7 @@ export default function Header({ schools }: { schools: SearchableSchool[] }) {
                   );
                 })}
               </nav>
-              <HeaderSearch schools={schools} />
+              <HeaderSearch />
               <div className="hidden md:flex items-center">
                 {session ? (
                   <div className="relative" ref={userMenuRef}>

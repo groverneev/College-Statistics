@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { useSession } from "@/lib/auth-client";
+import { useSession } from "@/components/SessionProvider";
 
 export interface SchoolNote {
   schoolSlug: string;

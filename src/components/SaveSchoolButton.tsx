@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useSavedSchools } from "@/components/SavedSchoolsContext";
 import type { Category } from "@/db/schema";
-import { useSession } from "@/lib/auth-client";
+import { useSession } from "@/components/SessionProvider";
 
 const CATEGORIES: { value: Category; label: string; color: string }[] = [
   { value: "REACH", label: "Reach", color: "text-red-600" },

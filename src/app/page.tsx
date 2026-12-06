@@ -1,16 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/HoverLink";
 import SearchBar from "@/components/SearchBar";
 import ExploreTiles from "@/components/ExploreTiles";
 import SchoolCarousel from "@/components/SchoolCarousel";
 import HomeSavedSchools from "@/components/HomeSavedSchools";
 import HeroTrendChart, { type HeroSeries, type HeroPoint } from "@/components/HeroTrendChart";
-import {
-  allSchools,
-  schoolCardMap,
-  schoolCards,
-  schoolDataMap,
-  searchableSchools,
-} from "@/data/schools";
+import { allSchools, schoolCardMap, schoolCards, schoolDataMap } from "@/data/schools";
 import { getSortedYears } from "@/utils/dataHelpers";
 import { pageMetadata } from "@/lib/seo";
 
@@ -113,7 +107,7 @@ export default function HomePage() {
           </div>
 
           <div className="hero-rise relative z-20" style={{ animationDelay: "0.18s" }}>
-            <SearchBar schools={searchableSchools} />
+            <SearchBar />
           </div>
 
           <div className="hero-rise mt-5" style={{ animationDelay: "0.21s" }}>

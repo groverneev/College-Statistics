@@ -7,6 +7,9 @@ export const alt = "College admissions statistics";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Unknown slugs get the static 404 page instead of an on-demand render.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return Object.keys(schoolDataMap).map((school) => ({ school }));
 }

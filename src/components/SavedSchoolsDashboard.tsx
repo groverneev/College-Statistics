@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/HoverLink";
 import type { SchoolCardData } from "@/data/schools";
 import SchoolCard from "@/components/SchoolCard";
 import { useSavedSchools } from "@/components/SavedSchoolsContext";

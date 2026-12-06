@@ -3,6 +3,9 @@ import { trends } from "@/data/trends/index";
 import { getStoryComponent } from "@/data/trends/storyRegistry";
 import { pageMetadata } from "@/lib/seo";
 
+// Unknown slugs get the static 404 page instead of an on-demand render.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return trends.map((t) => ({ slug: t.slug }));
 }

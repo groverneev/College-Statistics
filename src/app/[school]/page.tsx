@@ -7,6 +7,9 @@ import { buildSchoolChanges, buildSchoolRankings, getSimilarSchools } from "@/ut
 import { buildSchoolDescription, buildSchoolSummary } from "@/utils/schoolSummary";
 import SchoolPageClient from "./SchoolPageClient";
 
+// Unknown slugs get the static 404 page instead of an on-demand render.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return Object.keys(schoolDataMap).map((school) => ({
     school: school,

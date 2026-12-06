@@ -6,10 +6,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "bun run validate && next build",
+    "dev": "bun run search-index && next dev",
+    "build": "bun run validate && bun run search-index && next build",
     "start": "next start",
     "validate": "bun scripts/validate-data.ts",
+    "search-index": "bun scripts/build-search-index.ts",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "format": "biome check --write .",

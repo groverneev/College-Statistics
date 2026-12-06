@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import type { Category } from "@/db/schema";
-import { useSession } from "@/lib/auth-client";
+import { useSession } from "@/components/SessionProvider";
 import SignInPrompt from "@/components/SignInPrompt";
 
 interface SavedSchool {

@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useSession } from "@/lib/auth-client";
+import Link from "@/components/HoverLink";
+import { useSession } from "@/components/SessionProvider";
 import type { SchoolCardData } from "@/data/schools";
 import type { AdmissionsFactorImportance, SchoolData } from "@/lib/types";
 import { formatNumber, formatPercent, latestReported } from "@/utils/dataHelpers";
@@ -454,8 +454,8 @@ export default function SchoolPageClient({
                 <li key={school.slug}>
                   <Link
                     href={`/${school.slug}`}
-                    className="flex h-full min-h-11 flex-col justify-center rounded-lg border border-gray-200 border-l-4 px-3 py-2 transition-colors hover:bg-gray-50"
-                    style={{ borderLeftColor: school.color }}
+                    className="flex h-full min-h-11 flex-col justify-center rounded-lg border border-l-4 px-3 py-2 transition-colors hover:bg-gray-50"
+                    style={{ borderColor: "#e5e5e5", borderLeftColor: school.color }}
                   >
                     <span className="font-medium text-gray-800 leading-snug">{school.name}</span>
                     <span className="text-sm text-gray-500">

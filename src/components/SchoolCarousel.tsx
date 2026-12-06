@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/HoverLink";
 import SchoolCard from "@/components/SchoolCard";
 import type { SchoolCardData } from "@/data/schools";
 
 const LOOP_DURATION_MS = 430_000;
+const INITIAL_CARDS = 6;
 
 interface SchoolCarouselProps {
   schools: SchoolCardData[];
@@ -21,13 +22,21 @@ export default function SchoolCarousel({ schools }: SchoolCarouselProps) {
   const dragStartPositionRef = useRef(0);
   const draggedRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
+  // Only the first few cards are on screen at load, so the rest of the list and the second copy
+  // (which only makes the loop seamless) are added after hydration to keep the HTML small.
+  const [mounted, setMounted] = useState(false);
+  const [looping, setLooping] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setLooping(true);
+  }, []);
+
+  const shown = mounted ? schools : schools.slice(0, INITIAL_CARDS);
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) return;
+    if (!track || !looping) return;
 
     singleWidthRef.current = track.scrollWidth / 2;
     const speed = singleWidthRef.current / LOOP_DURATION_MS;
@@ -61,7 +70,7 @@ export default function SchoolCarousel({ schools }: SchoolCarouselProps) {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [looping]);
 
   const handlePointerMoveWindow = (e: PointerEvent) => {
     const dx = e.clientX - dragStartXRef.current;
@@ -128,14 +137,14 @@ export default function SchoolCarousel({ schools }: SchoolCarouselProps) {
           onDragStart={(e) => e.preventDefault()}
         >
           <div ref={trackRef} className="marquee-track">
-            {[0, 1].map((copy) => (
+            {(looping ? [0, 1] : [0]).map((copy) => (
               <div
                 key={copy}
                 className="flex"
                 aria-hidden={copy === 1 || undefined}
                 inert={copy === 1 || undefined}
               >
-                {schools.map((school) => (
+                {shown.map((school) => (
                   <div
                     key={`${copy}-${school.slug}`}
                     className="w-[calc(100vw-3rem)] max-w-80 flex-shrink-0 mr-4"
