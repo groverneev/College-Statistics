@@ -1,6 +1,6 @@
 ---
 name: add-college
-description: Add a college (or new CDS years for an existing one) to the site end to end - find Common Data Set files anywhere online, download them, extract values with two independent models, validate, and publish the school page. Use when the user says "add <college>", "add <college> data", or "update <college> with the new CDS".
+description: Add a college (or new CDS years for an existing one) to the site end to end - find Common Data Set files anywhere online, download them, extract values with two independent models (Sonnet 5.5 and Gemini 4 Neon), validate, and publish the school page. Use when the user says "add <college>", "add <college> data", or "update <college> with the new CDS".
 ---
 
 # Add a college
@@ -47,15 +47,15 @@ This writes per-page text, PNGs for the listed sections, and `index.json` mappin
 ## 5. Extract twice, independently
 
 For each year, in parallel:
-- **Claude**: launch a general-purpose subagent with `model: "sonnet"` (Sonnet 5.5) whose prompt is the output of `python -I scripts/cds/prompt.py <slug> <year> --extractor claude`. It writes `College-Data/<slug>/extract/<year>.claude.json`. Run up to 4 subagents at once. Never use any Claude model other than Sonnet 5.5 or Haiku 5.5 for subagents.
-- **Codex** (a different model family, so its mistakes are not correlated): `python -I scripts/cds/crosscheck.py <slug> <year>` writes `<year>.codex.json` using `gpt-6.1-sol`. Run it in the background while the Claude subagents work.
+- **Claude**: launch a general-purpose subagent with `model: "sonnet"` (Sonnet 5.5) whose prompt is the output of `python -I scripts/cds/prompt.py <slug> <year> --extractor claude`. It writes `College-Data/<slug>/extract/<year>.claude.json`. Run up to 4 subagents at once. Use only Sonnet 5.5 for these subagents.
+- **Gemini** (a different model family, so its mistakes are not correlated): `python -I scripts/cds/crosscheck.py <slug> <year>` writes `<year>.gemini.json` using Gemini 4 Neon through the Gemini CLI (`--model` overrides the model ID). Run it in the background while the Claude subagents work.
 
-If Codex is unavailable, launch a second Claude subagent with `model: "haiku"` (Haiku 5.5) and `--extractor claude2`, and compare against that instead.
+If the Gemini CLI is missing, not signed in, or fails, stop and tell the user instead of substituting another model.
 
 ## 6. Reconcile
 
 ```
-python -I scripts/cds/compare.py <slug> <year> [--right claude2]
+python -I scripts/cds/compare.py <slug> <year>
 ```
 
 This writes `<year>.final.json` with the agreed values plus `conflicts` and `single_source`. For each one, look at the cited page image yourself (Read the PNG), decide, and record the decision:

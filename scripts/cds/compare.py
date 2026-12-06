@@ -95,7 +95,7 @@ def main() -> None:
     parser.add_argument("slug")
     parser.add_argument("year")
     parser.add_argument("--left", default="claude")
-    parser.add_argument("--right", default="codex")
+    parser.add_argument("--right", default="gemini")
     parser.add_argument("--site", metavar="EXTRACTOR", help="diff one extraction against the published school JSON")
     args = parser.parse_args()
     year = check_year(args.year)
