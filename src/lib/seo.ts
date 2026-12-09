@@ -10,7 +10,7 @@ const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "College Statistics – college admissions data from the Common Data Set",
+  alt: "College Statistics – acceptance rates, test scores, costs and aid by college",
 };
 
 interface PageMetadataOptions {

@@ -9,9 +9,9 @@ import { getSortedYears } from "@/utils/dataHelpers";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "College Statistics - Compare University Data",
+  title: `College Statistics: Admissions Data for ${allSchools.length} Colleges`,
   description:
-    "Compare university admissions data, test scores, costs, and financial aid across top colleges using official Common Data Set reports.",
+    "Acceptance rates, SAT and ACT ranges, costs and financial aid, year by year, straight from each college's Common Data Set. Compare schools side by side.",
   path: "/",
 });
 

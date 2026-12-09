@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { ogFonts } from "@/app/_og/fonts";
 import { getSchoolColor, schoolDataMap } from "@/data/schools";
 import { SITE_NAME } from "@/lib/seo";
 import { formatNumber, formatPercent, getLatestYear } from "@/utils/dataHelpers";
@@ -45,6 +46,7 @@ export default async function Image({ params }: { params: Promise<{ school: stri
         padding: "72px",
         background: `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`,
         color: "white",
+        fontFamily: "Geist",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
@@ -75,6 +77,6 @@ export default async function Image({ params }: { params: Promise<{ school: stri
       </div>
       <div style={{ fontSize: 28, opacity: 0.8 }}>{`${SITE_NAME} · Common Data Set`}</div>
     </div>,
-    size,
+    { ...size, fonts: ogFonts },
   );
 }
