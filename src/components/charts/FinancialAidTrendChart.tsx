@@ -2,16 +2,7 @@
 
 import type { YearData } from "@/lib/types";
 import { formatCurrency, latestReported } from "@/utils/dataHelpers";
-import {
-  ComposedChart,
-  Bar,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 
 interface FinancialAidTrendChartProps {
   yearData: Record<string, YearData>;
@@ -73,50 +64,63 @@ export default function FinancialAidTrendChart({
     <div className="card p-4 sm:p-6 h-full min-w-0">
       <h3 className="text-lg font-semibold mb-4 text-gray-800">Financial Aid Overview</h3>
       <div className="h-64">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height="100%">
-          <ComposedChart data={trendData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-            <XAxis
-              dataKey="year"
-              tick={{ fontSize: 12, fill: "#666" }}
-              axisLine={{ stroke: "#e5e5e5" }}
-            />
-            <YAxis
-              width={44}
-              tick={{ fontSize: 10, fill: "#666" }}
-              axisLine={{ stroke: "#e5e5e5" }}
-              tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "white",
-                border: "1px solid #e5e5e5",
-                borderRadius: "8px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-              }}
-              formatter={(value, name) => [
-                formatCurrency(value as number),
-                name === "totalCOA"
-                  ? "Total Cost"
-                  : name === "averageNetPrice"
-                    ? "Avg Net Price"
-                    : "Avg Aid Package",
-              ]}
-              labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
-            />
-            <Bar dataKey="totalCOA" fill="#e5e5e5" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="averageAidPackage" fill="#27ae60" radius={[4, 4, 0, 0]} />
-            {hasNetPrice && (
-              <Line
-                dataKey="averageNetPrice"
-                stroke={schoolColor}
-                strokeWidth={2}
-                strokeDasharray="4 4"
-                connectNulls={false}
+        <DeferredChart>
+          {({ ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+            <ComposedChart data={trendData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+              <XAxis
+                dataKey="year"
+                tick={{ fontSize: 12, fill: "#666" }}
+                axisLine={{ stroke: "#e5e5e5" }}
               />
-            )}
-          </ComposedChart>
-        </ResponsiveContainer>
+              <YAxis
+                width={44}
+                tick={{ fontSize: 10, fill: "#666" }}
+                axisLine={{ stroke: "#e5e5e5" }}
+                tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "white",
+                  border: "1px solid #e5e5e5",
+                  borderRadius: "8px",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                }}
+                formatter={(value, name) => [
+                  formatCurrency(value as number),
+                  name === "totalCOA"
+                    ? "Total Cost"
+                    : name === "averageNetPrice"
+                      ? "Avg Net Price"
+                      : "Avg Aid Package",
+                ]}
+                labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
+              />
+              <Bar
+                isAnimationActive={false}
+                dataKey="totalCOA"
+                fill="#e5e5e5"
+                radius={[4, 4, 0, 0]}
+              />
+              <Bar
+                isAnimationActive={false}
+                dataKey="averageAidPackage"
+                fill="#27ae60"
+                radius={[4, 4, 0, 0]}
+              />
+              {hasNetPrice && (
+                <Line
+                  isAnimationActive={false}
+                  dataKey="averageNetPrice"
+                  stroke={schoolColor}
+                  strokeWidth={2}
+                  strokeDasharray="4 4"
+                  connectNulls={false}
+                />
+              )}
+            </ComposedChart>
+          )}
+        </DeferredChart>
       </div>
       <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
         <span className="flex items-center gap-1.5">

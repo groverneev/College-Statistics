@@ -3,16 +3,7 @@
 import { useState } from "react";
 import type { YearData } from "@/lib/types";
 import { formatNumber, formatPercent } from "@/utils/dataHelpers";
-import {
-  ComposedChart,
-  Line,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 
 interface AdmissionsTrendChartProps {
   yearData: Record<string, YearData>;
@@ -54,70 +45,70 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
           Applications & Acceptance Rate Over Time
         </h3>
         <div className="h-72 sm:h-80">
-          <ResponsiveContainer
-            initialDimension={{ width: 1, height: 1 }}
-            width="100%"
-            height="100%"
-          >
-            <ComposedChart data={trendData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-              <XAxis
-                dataKey="year"
-                tick={{ fontSize: 12, fill: "#666" }}
-                axisLine={{ stroke: "#e5e5e5" }}
-              />
-              <YAxis
-                yAxisId="left"
-                width={38}
-                tick={{ fontSize: 10, fill: "#666" }}
-                axisLine={{ stroke: "#e5e5e5" }}
-                tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-              />
-              <YAxis
-                yAxisId="right"
-                orientation="right"
-                width={36}
-                tick={{ fontSize: 10, fill: "#666" }}
-                axisLine={{ stroke: "#e5e5e5" }}
-                tickFormatter={(v) => `${Math.round(v)}%`}
-                domain={[0, acceptanceRateAxisMax]}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "white",
-                  border: "1px solid #e5e5e5",
-                  borderRadius: "8px",
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                }}
-                formatter={(value, name) => {
-                  if (name === "acceptanceRate") {
-                    return [`${(value as number).toFixed(1)}%`, "Acceptance Rate"];
-                  }
-                  return [
-                    formatNumber(value as number),
-                    name === "applications" ? "Applications" : name,
-                  ];
-                }}
-                labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
-              />
-              <Bar
-                yAxisId="left"
-                dataKey="applications"
-                fill={schoolColor}
-                fillOpacity={0.7}
-                radius={[4, 4, 0, 0]}
-              />
-              <Line
-                yAxisId="right"
-                type="monotone"
-                dataKey="acceptanceRate"
-                stroke="#e67e22"
-                strokeWidth={3}
-                dot={{ fill: "#e67e22", strokeWidth: 2, r: 5 }}
-                activeDot={{ r: 7 }}
-              />
-            </ComposedChart>
-          </ResponsiveContainer>
+          <DeferredChart>
+            {({ ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+              <ComposedChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+                <XAxis
+                  dataKey="year"
+                  tick={{ fontSize: 12, fill: "#666" }}
+                  axisLine={{ stroke: "#e5e5e5" }}
+                />
+                <YAxis
+                  yAxisId="left"
+                  width={38}
+                  tick={{ fontSize: 10, fill: "#666" }}
+                  axisLine={{ stroke: "#e5e5e5" }}
+                  tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
+                />
+                <YAxis
+                  yAxisId="right"
+                  orientation="right"
+                  width={36}
+                  tick={{ fontSize: 10, fill: "#666" }}
+                  axisLine={{ stroke: "#e5e5e5" }}
+                  tickFormatter={(v) => `${Math.round(v)}%`}
+                  domain={[0, acceptanceRateAxisMax]}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "white",
+                    border: "1px solid #e5e5e5",
+                    borderRadius: "8px",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                  }}
+                  formatter={(value, name) => {
+                    if (name === "acceptanceRate") {
+                      return [`${(value as number).toFixed(1)}%`, "Acceptance Rate"];
+                    }
+                    return [
+                      formatNumber(value as number),
+                      name === "applications" ? "Applications" : name,
+                    ];
+                  }}
+                  labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
+                />
+                <Bar
+                  isAnimationActive={false}
+                  yAxisId="left"
+                  dataKey="applications"
+                  fill={schoolColor}
+                  fillOpacity={0.7}
+                  radius={[4, 4, 0, 0]}
+                />
+                <Line
+                  isAnimationActive={false}
+                  yAxisId="right"
+                  type="monotone"
+                  dataKey="acceptanceRate"
+                  stroke="#e67e22"
+                  strokeWidth={3}
+                  dot={{ fill: "#e67e22", strokeWidth: 2, r: 5 }}
+                  activeDot={{ r: 7 }}
+                />
+              </ComposedChart>
+            )}
+          </DeferredChart>
         </div>
         <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
           <span className="flex items-center gap-1.5">
@@ -135,42 +126,47 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
         <div className="card p-4 sm:p-6" style={{ backgroundColor: "#ffffff" }}>
           <h3 className="text-lg font-semibold mb-4 text-gray-800">Early Decision Applications</h3>
           <div className="h-64">
-            <ResponsiveContainer
-              initialDimension={{ width: 1, height: 1 }}
-              width="100%"
-              height="100%"
-            >
-              <ComposedChart data={edTrendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                <XAxis
-                  dataKey="year"
-                  tick={{ fontSize: 12, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                />
-                <YAxis
-                  tick={{ fontSize: 12, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                  tickFormatter={(v) => formatNumber(v)}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "white",
-                    border: "1px solid #e5e5e5",
-                    borderRadius: "8px",
-                  }}
-                  formatter={(value) => [formatNumber(value as number), ""]}
-                  labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
-                />
-                <Bar
-                  dataKey="edApplied"
-                  name="ED Applications"
-                  fill={schoolColor}
-                  fillOpacity={0.5}
-                  radius={[4, 4, 0, 0]}
-                />
-                <Bar dataKey="edAdmitted" name="ED Admits" fill="#27ae60" radius={[4, 4, 0, 0]} />
-              </ComposedChart>
-            </ResponsiveContainer>
+            <DeferredChart>
+              {({ ComposedChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+                <ComposedChart data={edTrendData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fontSize: 12, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                    tickFormatter={(v) => formatNumber(v)}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "white",
+                      border: "1px solid #e5e5e5",
+                      borderRadius: "8px",
+                    }}
+                    formatter={(value) => [formatNumber(value as number), ""]}
+                    labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
+                  />
+                  <Bar
+                    isAnimationActive={false}
+                    dataKey="edApplied"
+                    name="ED Applications"
+                    fill={schoolColor}
+                    fillOpacity={0.5}
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    isAnimationActive={false}
+                    dataKey="edAdmitted"
+                    name="ED Admits"
+                    fill="#27ae60"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </ComposedChart>
+              )}
+            </DeferredChart>
           </div>
           <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
             <span className="flex items-center gap-1.5">

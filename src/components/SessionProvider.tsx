@@ -1,9 +1,13 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { SIGNED_IN_COOKIE, type Session, useAuthSession } from "@/lib/auth-client";
+import dynamic from "next/dynamic";
+import type { Session } from "@/lib/auth-client";
+import { SIGNED_IN_COOKIE } from "@/lib/auth-actions";
 
-interface SessionState {
+const SessionLoader = dynamic(() => import("./SessionLoader"), { ssr: false });
+
+export interface SessionState {
   data: Session | null;
   isPending: boolean;
 }
@@ -30,19 +34,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       {children}
     </SessionContext>
   );
-}
-
-function SessionLoader({ onChange }: { onChange: (state: SessionState) => void }) {
-  const { data, isPending } = useAuthSession();
-
-  useEffect(() => {
-    onChange({ data: data ?? null, isPending });
-    if (!isPending && !data) {
-      document.cookie = `${SIGNED_IN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
-    }
-  }, [data, isPending, onChange]);
-
-  return null;
 }
 
 export function useSession(): SessionState {

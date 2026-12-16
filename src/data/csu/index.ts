@@ -75,17 +75,21 @@ export function campusAreasFor(campus: string, level: CSULevel): CSUCampusArea[]
 }
 
 export function campusLevelTotals(campus: string, level: CSULevel): CSUCampusArea {
-  return csuData.campusAreas
-    .filter((row) => row.campus === campus && row.level === level)
-    .reduce<CSUCampusArea>(
-      (total, row) => ({
-        ...total,
-        applied: total.applied + row.applied,
-        admitted: total.admitted + row.admitted,
-        enrolled: row.enrolled == null ? total.enrolled : (total.enrolled ?? 0) + row.enrolled,
-      }),
-      { campus, area: "All", level, applied: 0, admitted: 0, enrolled: null },
-    );
+  const total: CSUCampusArea = {
+    campus,
+    area: "All",
+    level,
+    applied: 0,
+    admitted: 0,
+    enrolled: null,
+  };
+  for (const row of csuData.campusAreas) {
+    if (row.campus !== campus || row.level !== level) continue;
+    total.applied += row.applied;
+    total.admitted += row.admitted;
+    if (row.enrolled != null) total.enrolled = (total.enrolled ?? 0) + row.enrolled;
+  }
+  return total;
 }
 
 export const csuStatewideLatest = csuData.statewide[csuData.statewide.length - 1];

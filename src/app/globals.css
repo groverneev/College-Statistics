@@ -217,26 +217,65 @@ header.header-dark {
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-@keyframes subtle-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 10px 25px -5px rgba(0, 0, 0, 0.2),
-      0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  }
-  50% {
-    box-shadow:
-      0 10px 30px -5px rgba(0, 0, 0, 0.3),
-      0 8px 15px -6px rgba(0, 0, 0, 0.15);
-  }
+.school-grid > div {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 313px;
+  overflow-clip-margin: 24px;
 }
 
-.search-input-animate {
-  animation: subtle-pulse 2s ease-in-out infinite;
+.school-grid > div:has([aria-expanded="true"]) {
+  content-visibility: visible;
+  z-index: 20;
 }
 
-.search-input-animate:focus {
-  animation: none;
+.school-card {
+  @apply block p-6 border-t-4 border-current hover:shadow-lg transition-shadow;
+}
+
+.school-card h3 {
+  @apply text-xl font-semibold mb-1 pr-8;
+}
+
+.school-card p {
+  @apply text-sm mb-4;
+  color: #666;
+}
+
+.school-card dl {
+  @apply grid grid-cols-2 gap-4;
+}
+
+.school-card dl > div {
+  @apply flex flex-col-reverse;
+}
+
+.school-card dt {
+  @apply text-xs;
+  color: #666;
+}
+
+.school-card dd {
+  @apply text-lg font-semibold;
+  color: #4a4a4a;
+}
+
+.school-card div:nth-child(-n + 2) dd {
+  @apply text-2xl font-bold;
+  color: #1a1a1a;
+}
+
+.school-card > span {
+  @apply block mt-4 pt-4 border-t text-sm font-medium;
+  border-color: #e5e5e5;
+}
+
+.search-input {
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.2),
+    0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.search-input:focus {
   box-shadow:
     0 10px 30px -5px rgba(0, 0, 0, 0.18),
     0 0 0 3px rgba(94, 106, 210, 0.25);
@@ -248,56 +287,6 @@ footer a:hover {
 
 .hero-dark {
   background-color: #f7f8fa;
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-rise {
-  opacity: 0;
-  animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes hero-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.hero-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: hero-draw 1.5s ease-in-out forwards;
-}
-
-@keyframes hero-fade {
-  to {
-    opacity: 1;
-  }
-}
-
-.hero-fade {
-  opacity: 0;
-  animation: hero-fade 0.5s ease-out forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-rise,
-  .hero-line,
-  .hero-fade {
-    animation: none;
-    opacity: 1;
-    stroke-dashoffset: 0;
-    transform: none;
-  }
 }
 
 .section-label {
@@ -408,13 +397,14 @@ footer a:hover {
 .marquee-track {
   display: flex;
   width: max-content;
+  min-height: 21.5rem;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.marquee-dragging .marquee-track {
+.marquee-track:active {
   cursor: grabbing;
 }
 

@@ -1,28 +1,21 @@
 "use client";
 
+import { memo } from "react";
 import Link from "@/components/HoverLink";
-import { useSavedSchools } from "@/components/SavedSchoolsContext";
+import { CATEGORIES, useSavedSchools } from "@/components/SavedSchoolsContext";
 import type { SchoolCardData } from "@/data/schools";
 import { formatPercent } from "@/utils/dataHelpers";
 
-import type { Category } from "@/db/schema";
-
-const CATEGORY_CONFIG: { value: Category; label: string; color: string }[] = [
-  { value: "REACH", label: "Reach", color: "#ef4444" },
-  { value: "TARGET", label: "Target", color: "#f59e0b" },
-  { value: "SAFETY", label: "Safety", color: "#22c55e" },
-  { value: "UNDECIDED", label: "Undecided", color: "#9ca3af" },
-];
-
 interface HomeSavedSchoolsProps {
-  schools: Record<string, SchoolCardData>;
+  schools: SchoolCardData[];
 }
 
-export default function HomeSavedSchools({ schools: schoolMap }: HomeSavedSchoolsProps) {
+export default memo(function HomeSavedSchools({ schools }: HomeSavedSchoolsProps) {
   const { isLoggedIn, savedSchools } = useSavedSchools();
 
   if (!isLoggedIn || savedSchools.length === 0) return null;
 
+  const schoolMap = new Map(schools.map((school) => [school.slug, school]));
   return (
     <div className="relative max-w-6xl mx-auto px-6 sm:px-4 -mt-8 pb-10 sm:pb-12">
       <div className="flex items-baseline justify-between mb-5">
@@ -34,11 +27,11 @@ export default function HomeSavedSchools({ schools: schoolMap }: HomeSavedSchool
       </div>
 
       <div className="space-y-3">
-        {CATEGORY_CONFIG.map(({ value, label, color }) => {
+        {CATEGORIES.map(({ value, label, borderColor }) => {
           const schools = savedSchools
             .filter((saved) => saved.category === value)
             .flatMap((saved) => {
-              const school = schoolMap[saved.schoolSlug];
+              const school = schoolMap.get(saved.schoolSlug);
               return school ? [{ saved, school }] : [];
             });
 
@@ -48,7 +41,7 @@ export default function HomeSavedSchools({ schools: schoolMap }: HomeSavedSchool
             <div key={value} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
               <div
                 className="flex items-center gap-2 flex-shrink-0 sm:w-28 border-l-4 pl-3"
-                style={{ borderColor: color }}
+                style={{ borderColor }}
               >
                 <span
                   className="text-xs font-semibold uppercase tracking-wide"
@@ -84,4 +77,4 @@ export default function HomeSavedSchools({ schools: schoolMap }: HomeSavedSchool
       </div>
     </div>
   );
-}
+});

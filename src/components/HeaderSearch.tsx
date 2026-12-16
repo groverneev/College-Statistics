@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import SchoolSearchResults, { searchSchools } from "@/components/SchoolSearchResults";
 import { loadSearchIndex, useSearchIndex } from "@/lib/searchIndex";
@@ -69,7 +69,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const schools = useSearchIndex(true);
 
-  const results = schools ? searchSchools(schools, query) : [];
+  const results = useMemo(() => (schools ? searchSchools(schools, query) : []), [schools, query]);
 
   useEffect(() => {
     inputRef.current?.focus();

@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  Cell,
-  ReferenceLine,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 import { campusData, appTypeMix, lede, takeaways } from "@/data/trends/uc-2026-applications/data";
 import useMediaQuery from "@/components/useMediaQuery";
 
@@ -135,17 +124,29 @@ function FirstYearByCampus() {
       <p className="text-sm text-gray-500 mb-4">Fall 2025 vs Fall 2026</p>
       {isDesktop ? (
         <div>
-          <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={320}>
-            <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="campus" tick={{ fontSize: 12 }} />
-              <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={fmtNum} />
-              <Legend />
-              <Bar dataKey="Fall 2025" fill={BLUE_2025} radius={[2, 2, 0, 0]} />
-              <Bar dataKey="Fall 2026" fill={BLUE_2026} radius={[2, 2, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <DeferredChart height={320}>
+            {({ BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend }) => (
+              <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis dataKey="campus" tick={{ fontSize: 12 }} />
+                <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
+                <Tooltip formatter={fmtNum} />
+                <Legend />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="Fall 2025"
+                  fill={BLUE_2025}
+                  radius={[2, 2, 0, 0]}
+                />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="Fall 2026"
+                  fill={BLUE_2026}
+                  radius={[2, 2, 0, 0]}
+                />
+              </BarChart>
+            )}
+          </DeferredChart>
         </div>
       ) : (
         <MobileCampusComparison
@@ -179,29 +180,36 @@ function YoYChange() {
       <p className="text-sm text-gray-500 mb-4">Year-over-year % change, Fall 2025 → Fall 2026</p>
       {isDesktop ? (
         <div>
-          <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={300}>
-            <BarChart
-              layout="vertical"
-              data={data}
-              margin={{ top: 4, right: 40, left: 60, bottom: 0 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
-              <XAxis
-                type="number"
-                tickFormatter={(v) => `${v}%`}
-                tick={{ fontSize: 12 }}
-                domain={["dataMin - 1", "dataMax + 1"]}
-              />
-              <YAxis type="category" dataKey="campus" tick={{ fontSize: 12 }} width={80} />
-              <Tooltip formatter={fmtPct} />
-              <ReferenceLine x={0} stroke="#9CA3AF" />
-              <Bar dataKey="change" radius={[0, 2, 2, 0]} name="YoY Change">
-                {data.map((entry) => (
-                  <Cell key={entry.campus} fill={entry.change >= 0 ? BLUE_2026 : "#EF4444"} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <DeferredChart height={300}>
+            {({ BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell, ReferenceLine }) => (
+              <BarChart
+                layout="vertical"
+                data={data}
+                margin={{ top: 4, right: 40, left: 60, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tickFormatter={(v) => `${v}%`}
+                  tick={{ fontSize: 12 }}
+                  domain={["dataMin - 1", "dataMax + 1"]}
+                />
+                <YAxis type="category" dataKey="campus" tick={{ fontSize: 12 }} width={80} />
+                <Tooltip formatter={fmtPct} />
+                <ReferenceLine x={0} stroke="#9CA3AF" />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="change"
+                  radius={[0, 2, 2, 0]}
+                  name="YoY Change"
+                >
+                  {data.map((entry) => (
+                    <Cell key={entry.campus} fill={entry.change >= 0 ? BLUE_2026 : "#EF4444"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            )}
+          </DeferredChart>
         </div>
       ) : (
         <MobilePercentChanges rows={data} />
@@ -227,23 +235,38 @@ function AppTypeMix() {
       <p className="text-sm text-gray-500 mb-4">CA Resident vs Domestic OOS vs International</p>
       {isDesktop ? (
         <div>
-          <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={280}>
-            <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="year" tick={{ fontSize: 13 }} />
-              <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={fmtNum} />
-              <Legend />
-              <Bar dataKey="CA Resident" stackId="a" fill="#1D4F91" radius={[0, 0, 0, 0]} />
-              <Bar
-                dataKey="Domestic Out-of-State"
-                stackId="a"
-                fill="#6B7280"
-                radius={[0, 0, 0, 0]}
-              />
-              <Bar dataKey="International" stackId="a" fill="#9CA3AF" radius={[2, 2, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <DeferredChart height={280}>
+            {({ BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend }) => (
+              <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis dataKey="year" tick={{ fontSize: 13 }} />
+                <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
+                <Tooltip formatter={fmtNum} />
+                <Legend />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="CA Resident"
+                  stackId="a"
+                  fill="#1D4F91"
+                  radius={[0, 0, 0, 0]}
+                />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="Domestic Out-of-State"
+                  stackId="a"
+                  fill="#6B7280"
+                  radius={[0, 0, 0, 0]}
+                />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="International"
+                  stackId="a"
+                  fill="#9CA3AF"
+                  radius={[2, 2, 0, 0]}
+                />
+              </BarChart>
+            )}
+          </DeferredChart>
         </div>
       ) : (
         <div className="space-y-4">
@@ -284,17 +307,29 @@ function TransferByCampus() {
       <p className="text-sm text-gray-500 mb-4">Fall 2025 vs Fall 2026: Merced nearly doubled</p>
       {isDesktop ? (
         <div>
-          <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={320}>
-            <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="campus" tick={{ fontSize: 12 }} />
-              <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={fmtNum} />
-              <Legend />
-              <Bar dataKey="Fall 2025" fill={BLUE_2025} radius={[2, 2, 0, 0]} />
-              <Bar dataKey="Fall 2026" fill={BLUE_2026} radius={[2, 2, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <DeferredChart height={320}>
+            {({ BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend }) => (
+              <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis dataKey="campus" tick={{ fontSize: 12 }} />
+                <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
+                <Tooltip formatter={fmtNum} />
+                <Legend />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="Fall 2025"
+                  fill={BLUE_2025}
+                  radius={[2, 2, 0, 0]}
+                />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="Fall 2026"
+                  fill={BLUE_2026}
+                  radius={[2, 2, 0, 0]}
+                />
+              </BarChart>
+            )}
+          </DeferredChart>
         </div>
       ) : (
         <MobileCampusComparison

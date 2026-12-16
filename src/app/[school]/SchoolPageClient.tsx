@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import Link from "@/components/HoverLink";
 import { useSession } from "@/components/SessionProvider";
 import type { SchoolCardData } from "@/data/schools";
@@ -102,6 +102,31 @@ function buildStatCards(yearData: SchoolData["years"]): StatCard[] {
   cards.push(sat && { label: "SAT Middle 50%", value: sat.value, year: sat.year });
   return cards.filter((card): card is StatCard => card !== null);
 }
+
+// Saving a school or editing notes should not rebuild the chart series.
+const SchoolCharts = memo(function SchoolCharts({
+  schoolData,
+  schoolColor,
+}: Pick<SchoolPageClientProps, "schoolData" | "schoolColor">) {
+  return (
+    <>
+      <AdmissionsTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
+
+      {GENDER_CARD_SCHOOLS.has(schoolData.slug) && (
+        <GenderAcceptanceChart yearData={schoolData.years} />
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <TestScoresTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
+        <FinancialAidTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
+      </div>
+
+      <CostsTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
+
+      <DemographicsTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
+    </>
+  );
+});
 
 export default function SchoolPageClient({
   schoolData,
@@ -289,20 +314,7 @@ export default function SchoolPageClient({
         )}
 
         <div className="space-y-6">
-          <AdmissionsTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
-
-          {GENDER_CARD_SCHOOLS.has(schoolData.slug) && (
-            <GenderAcceptanceChart yearData={schoolData.years} />
-          )}
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <TestScoresTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
-            <FinancialAidTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
-          </div>
-
-          <CostsTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
-
-          <DemographicsTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
+          <SchoolCharts schoolData={schoolData} schoolColor={schoolColor} />
 
           {admissionsFactors && (
             <div className="card p-4 sm:p-6" style={{ backgroundColor: "#ffffff" }}>

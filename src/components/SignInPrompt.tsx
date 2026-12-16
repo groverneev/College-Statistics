@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { signInWithGoogle } from "@/lib/auth-client";
+import { signInWithGoogle } from "@/lib/auth-actions";
 
 interface SignInPromptProps {
   open: boolean;

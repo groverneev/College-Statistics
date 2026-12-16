@@ -94,7 +94,7 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
   const isDimmed = (slug: string) => active !== null && active !== slug;
 
   return (
-    <div className="relative hero-rise mx-auto w-full text-left" style={{ animationDelay: "0.3s" }}>
+    <div className="relative mx-auto w-full text-left">
       <div
         aria-hidden
         className="absolute -inset-x-10 -inset-y-12 pointer-events-none"
@@ -218,7 +218,7 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
           viewBox={`0 0 ${W} ${H}`}
           className="hidden sm:block w-full h-auto"
           role="img"
-          aria-label="Line chart of acceptance rates over time for five universities"
+          aria-label={`Line chart of acceptance rates over time for ${series.length} universities`}
         >
           {chart.yTicks.map((r) => (
             <g key={r}>
@@ -260,7 +260,7 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
             </text>
           ))}
 
-          {chart.lines.map((line, i) => (
+          {chart.lines.map((line) => (
             <g
               key={line.slug}
               style={{
@@ -274,15 +274,12 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
                 stroke={line.color}
                 strokeWidth={active === line.slug ? 3.2 : 2.4}
                 strokeLinecap="round"
-                pathLength={1}
-                className="hero-line"
                 style={{
-                  animationDelay: `${0.5 + i * 0.18}s`,
                   filter: active === line.slug ? `drop-shadow(0 0 7px ${line.color})` : undefined,
                   transition: "stroke-width 0.25s ease",
                 }}
               />
-              <g className="hero-fade" style={{ animationDelay: `${1.7 + i * 0.18}s` }}>
+              <g>
                 <circle cx={line.end.x} cy={line.end.y} r={4} fill={line.color} />
                 <text
                   x={line.end.x + 12}

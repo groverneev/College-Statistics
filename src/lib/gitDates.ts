@@ -4,6 +4,7 @@ function git(args: string[]): string | null {
   try {
     return execFileSync("git", args, {
       encoding: "utf8",
+      maxBuffer: 10 * 1024 * 1024,
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
   } catch {
@@ -15,9 +16,33 @@ function git(args: string[]): string | null {
 // so dates are only trusted with full history (VERCEL_DEEP_CLONE=true on Vercel).
 const hasFullHistory = git(["rev-parse", "--is-shallow-repository"]) === "false";
 
-/** Most recent commit date touching any of the paths, or undefined when history is unavailable. */
-export function lastCommitDate(...paths: string[]): Date | undefined {
-  if (!hasFullHistory) return undefined;
-  const iso = git(["--literal-pathspecs", "log", "-1", "--format=%cI", "--", ...paths]);
-  return iso ? new Date(iso) : undefined;
+/** Read the latest change to each file and the shared template in one history walk. */
+export function lastCommitDates(directory: string, sharedPaths: string[]) {
+  const dates = new Map<string, Date>();
+  let sharedDate: Date | undefined;
+  if (hasFullHistory) {
+    const log = git([
+      "--literal-pathspecs",
+      "log",
+      "--format=@%cI",
+      "--name-only",
+      "--no-renames",
+      "--",
+      directory,
+      ...sharedPaths,
+    ]);
+    let date: Date | undefined;
+    for (const line of log?.split("\n") ?? []) {
+      if (line.startsWith("@")) {
+        date = new Date(line.slice(1));
+      } else if (line && date) {
+        if (!line.startsWith(`${directory}/`)) {
+          sharedDate = date;
+          break;
+        }
+        if (!dates.has(line)) dates.set(line, date);
+      }
+    }
+  }
+  return (path: string) => dates.get(path) ?? sharedDate;
 }

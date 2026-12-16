@@ -1,18 +1,6 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 import useMediaQuery from "@/components/useMediaQuery";
 import type { InternationalEnrollmentStoryData } from "@/data/trends/international-enrollment/data";
 
@@ -51,36 +39,43 @@ function InternationalShareChart({ story }: StoryProps) {
       </p>
 
       {isDesktop ? (
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={410}>
-          <BarChart
-            layout="vertical"
-            data={data}
-            margin={{ top: 4, right: 34, left: 92, bottom: 4 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
-            <XAxis
-              type="number"
-              domain={[0, "dataMax + 3"]}
-              tickFormatter={(value) => `${value}%`}
-              tick={{ fontSize: 12 }}
-            />
-            <YAxis type="category" dataKey="school" tick={{ fontSize: 12 }} width={118} />
-            <Tooltip
-              formatter={(value, _name, item) => {
-                const payload = item?.payload as (typeof data)[number] | undefined;
-                return [
-                  `${formatPercent(value as number)} (${formatNumber(payload?.international ?? 0)} students)`,
-                  "Share",
-                ];
-              }}
-            />
-            <Bar dataKey="share" name="International share" radius={[0, 3, 3, 0]}>
-              {data.map((entry, index) => (
-                <Cell key={entry.school} fill={index < 4 ? BLUE : "#6B7280"} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <DeferredChart height={410}>
+          {({ Bar, BarChart, CartesianGrid, Cell, Tooltip, XAxis, YAxis }) => (
+            <BarChart
+              layout="vertical"
+              data={data}
+              margin={{ top: 4, right: 34, left: 92, bottom: 4 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+              <XAxis
+                type="number"
+                domain={[0, "dataMax + 3"]}
+                tickFormatter={(value) => `${value}%`}
+                tick={{ fontSize: 12 }}
+              />
+              <YAxis type="category" dataKey="school" tick={{ fontSize: 12 }} width={118} />
+              <Tooltip
+                formatter={(value, _name, item) => {
+                  const payload = item?.payload as (typeof data)[number] | undefined;
+                  return [
+                    `${formatPercent(value as number)} (${formatNumber(payload?.international ?? 0)} students)`,
+                    "Share",
+                  ];
+                }}
+              />
+              <Bar
+                isAnimationActive={false}
+                dataKey="share"
+                name="International share"
+                radius={[0, 3, 3, 0]}
+              >
+                {data.map((entry, index) => (
+                  <Cell key={entry.school} fill={index < 4 ? BLUE : "#6B7280"} />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </DeferredChart>
       ) : (
         <div className="space-y-3">
           {data.map((row, index) => (
@@ -125,29 +120,36 @@ function MedianShareTrendChart({ story }: StoryProps) {
         {baseYear} to {reportYear} · median across the same {metrics.comparisonSchoolCount}-school
         panel
       </p>
-      <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={280}>
-        <LineChart data={annualMedianRows} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis dataKey="year" tick={{ fontSize: 12 }} />
-          <YAxis domain={[9, 12]} tickFormatter={(value) => `${value}%`} tick={{ fontSize: 12 }} />
-          <Tooltip
-            formatter={(value, _name, item) => [
-              `${Number(value).toFixed(1)}% (n=${item?.payload?.schoolCount ?? "-"})`,
-              "Median share",
-            ]}
-          />
-          <ReferenceLine y={10} stroke="#9CA3AF" strokeDasharray="4 4" />
-          <Line
-            type="monotone"
-            dataKey="share"
-            name="Median share"
-            stroke={BLUE}
-            strokeWidth={3}
-            dot={{ r: 3, fill: BLUE }}
-            activeDot={{ r: 5 }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <DeferredChart height={280}>
+        {({ CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis }) => (
+          <LineChart data={annualMedianRows} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis dataKey="year" tick={{ fontSize: 12 }} />
+            <YAxis
+              domain={[9, 12]}
+              tickFormatter={(value) => `${value}%`}
+              tick={{ fontSize: 12 }}
+            />
+            <Tooltip
+              formatter={(value, _name, item) => [
+                `${Number(value).toFixed(1)}% (n=${item?.payload?.schoolCount ?? "-"})`,
+                "Median share",
+              ]}
+            />
+            <ReferenceLine y={10} stroke="#9CA3AF" strokeDasharray="4 4" />
+            <Line
+              isAnimationActive={false}
+              type="monotone"
+              dataKey="share"
+              name="Median share"
+              stroke={BLUE}
+              strokeWidth={3}
+              dot={{ r: 3, fill: BLUE }}
+              activeDot={{ r: 5 }}
+            />
+          </LineChart>
+        )}
+      </DeferredChart>
       <p className="text-xs text-gray-400 mt-3">
         The panel includes schools with data in both endpoint years; one school is missing in
         2022–23.
@@ -176,38 +178,40 @@ function ShareChangeChart({ story }: StoryProps) {
       </p>
 
       {isDesktop ? (
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={330}>
-          <BarChart
-            layout="vertical"
-            data={data}
-            margin={{ top: 4, right: 36, left: 92, bottom: 4 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
-            <XAxis
-              type="number"
-              domain={["dataMin - 1", "dataMax + 1"]}
-              tickFormatter={(value) => `${value} pp`}
-              tick={{ fontSize: 12 }}
-            />
-            <YAxis type="category" dataKey="school" tick={{ fontSize: 12 }} width={118} />
-            <Tooltip
-              formatter={(value, _name, item) => {
-                const payload = item?.payload as (typeof data)[number] | undefined;
-                const numericValue = Number(value);
-                return [
-                  `${numericValue >= 0 ? "+" : ""}${numericValue.toFixed(1)} pp (${payload?.baseShare.toFixed(1)}% → ${payload?.reportShare.toFixed(1)}%)`,
-                  "Change",
-                ];
-              }}
-            />
-            <ReferenceLine x={0} stroke="#9CA3AF" />
-            <Bar dataKey="change" name="Change">
-              {data.map((entry) => (
-                <Cell key={entry.school} fill={entry.change >= 0 ? BLUE : RED} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <DeferredChart height={330}>
+          {({ Bar, BarChart, CartesianGrid, Cell, ReferenceLine, Tooltip, XAxis, YAxis }) => (
+            <BarChart
+              layout="vertical"
+              data={data}
+              margin={{ top: 4, right: 36, left: 92, bottom: 4 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+              <XAxis
+                type="number"
+                domain={["dataMin - 1", "dataMax + 1"]}
+                tickFormatter={(value) => `${value} pp`}
+                tick={{ fontSize: 12 }}
+              />
+              <YAxis type="category" dataKey="school" tick={{ fontSize: 12 }} width={118} />
+              <Tooltip
+                formatter={(value, _name, item) => {
+                  const payload = item?.payload as (typeof data)[number] | undefined;
+                  const numericValue = Number(value);
+                  return [
+                    `${numericValue >= 0 ? "+" : ""}${numericValue.toFixed(1)} pp (${payload?.baseShare.toFixed(1)}% → ${payload?.reportShare.toFixed(1)}%)`,
+                    "Change",
+                  ];
+                }}
+              />
+              <ReferenceLine x={0} stroke="#9CA3AF" />
+              <Bar isAnimationActive={false} dataKey="change" name="Change">
+                {data.map((entry) => (
+                  <Cell key={entry.school} fill={entry.change >= 0 ? BLUE : RED} />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </DeferredChart>
       ) : (
         <div className="space-y-3">
           {data.map((row) => (

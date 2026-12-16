@@ -1,18 +1,6 @@
 "use client";
 
-import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  ReferenceLine,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 import {
   apCsaSeries,
   csSplitSeries,
@@ -121,28 +109,32 @@ function ApCsaChart() {
       <p className="text-sm text-gray-500 mb-4">
         2002–2026 · 2026 preliminary · decline from the 2024 peak in red
       </p>
-      <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={320}>
-        <LineChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis dataKey="year" tick={{ fontSize: 12 }} minTickGap={24} />
-          <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
-          <Tooltip formatter={fmtNum} />
-          <Line
-            dataKey="Test takers"
-            stroke={GRAY}
-            strokeWidth={2}
-            dot={false}
-            activeDot={{ r: 4 }}
-          />
-          <Line
-            dataKey="Decline"
-            stroke={RED}
-            strokeWidth={2.5}
-            dot={{ r: 3, fill: RED }}
-            activeDot={{ r: 4 }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <DeferredChart height={320}>
+        {({ LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+          <LineChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis dataKey="year" tick={{ fontSize: 12 }} minTickGap={24} />
+            <YAxis tickFormatter={formatK} tick={{ fontSize: 12 }} />
+            <Tooltip formatter={fmtNum} />
+            <Line
+              isAnimationActive={false}
+              dataKey="Test takers"
+              stroke={GRAY}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+            <Line
+              isAnimationActive={false}
+              dataKey="Decline"
+              stroke={RED}
+              strokeWidth={2.5}
+              dot={{ r: 3, fill: RED }}
+              activeDot={{ r: 4 }}
+            />
+          </LineChart>
+        )}
+      </DeferredChart>
       <p className="text-xs text-gray-400 mt-3">
         The 2026 count (~81,500) is down about 17% from the 2024 peak of 98,136, returning the exam
         to its 2022–2023 range. Source: College Board.
@@ -166,44 +158,50 @@ function SciIndexedChart() {
       <p className="text-sm text-gray-500 mb-4">
         2024 = 100 · each exam indexed to its own 2024 total · 2026 preliminary
       </p>
-      <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={300}>
-        <LineChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis dataKey="year" tick={{ fontSize: 13 }} />
-          <YAxis domain={[78, 126]} tick={{ fontSize: 12 }} />
-          <Tooltip />
-          <Legend />
-          <ReferenceLine y={100} stroke="#9CA3AF" strokeDasharray="4 4" />
-          <Line
-            dataKey="AP Biology"
-            stroke={GREEN}
-            strokeWidth={2}
-            dot={{ r: 3, fill: GREEN }}
-            activeDot={{ r: 4 }}
-          />
-          <Line
-            dataKey="AP Chemistry"
-            stroke={BLUE}
-            strokeWidth={2}
-            dot={{ r: 3, fill: BLUE }}
-            activeDot={{ r: 4 }}
-          />
-          <Line
-            dataKey="AP Physics 1"
-            stroke={AMBER}
-            strokeWidth={2}
-            dot={{ r: 3, fill: AMBER }}
-            activeDot={{ r: 4 }}
-          />
-          <Line
-            dataKey="AP CS A"
-            stroke={RED}
-            strokeWidth={3}
-            dot={{ r: 3, fill: RED }}
-            activeDot={{ r: 4 }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <DeferredChart height={300}>
+        {({ LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine }) => (
+          <LineChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis dataKey="year" tick={{ fontSize: 13 }} />
+            <YAxis domain={[78, 126]} tick={{ fontSize: 12 }} />
+            <Tooltip />
+            <Legend />
+            <ReferenceLine y={100} stroke="#9CA3AF" strokeDasharray="4 4" />
+            <Line
+              isAnimationActive={false}
+              dataKey="AP Biology"
+              stroke={GREEN}
+              strokeWidth={2}
+              dot={{ r: 3, fill: GREEN }}
+              activeDot={{ r: 4 }}
+            />
+            <Line
+              isAnimationActive={false}
+              dataKey="AP Chemistry"
+              stroke={BLUE}
+              strokeWidth={2}
+              dot={{ r: 3, fill: BLUE }}
+              activeDot={{ r: 4 }}
+            />
+            <Line
+              isAnimationActive={false}
+              dataKey="AP Physics 1"
+              stroke={AMBER}
+              strokeWidth={2}
+              dot={{ r: 3, fill: AMBER }}
+              activeDot={{ r: 4 }}
+            />
+            <Line
+              isAnimationActive={false}
+              dataKey="AP CS A"
+              stroke={RED}
+              strokeWidth={3}
+              dot={{ r: 3, fill: RED }}
+              activeDot={{ r: 4 }}
+            />
+          </LineChart>
+        )}
+      </DeferredChart>
       <p className="text-xs text-gray-400 mt-3">
         By 2026, Biology and Chemistry are up about 22% and Physics 1 about 12%, while CS A is down
         about 17%. Source: College Board.
@@ -225,29 +223,33 @@ function CsSplitChart() {
         AP CS A vs. CS Principles Test Takers
       </h3>
       <p className="text-sm text-gray-500 mb-4">2022–2026 · 2026 preliminary</p>
-      <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={300}>
-        <LineChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis dataKey="year" tick={{ fontSize: 13 }} />
-          <YAxis domain={[0, 190000]} tickFormatter={formatK} tick={{ fontSize: 12 }} />
-          <Tooltip formatter={fmtNum} />
-          <Legend />
-          <Line
-            dataKey="AP CS Principles"
-            stroke={BLUE}
-            strokeWidth={2}
-            dot={{ r: 3, fill: BLUE }}
-            activeDot={{ r: 4 }}
-          />
-          <Line
-            dataKey="AP CS A"
-            stroke={RED}
-            strokeWidth={2}
-            dot={{ r: 3, fill: RED }}
-            activeDot={{ r: 4 }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <DeferredChart height={300}>
+        {({ LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend }) => (
+          <LineChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis dataKey="year" tick={{ fontSize: 13 }} />
+            <YAxis domain={[0, 190000]} tickFormatter={formatK} tick={{ fontSize: 12 }} />
+            <Tooltip formatter={fmtNum} />
+            <Legend />
+            <Line
+              isAnimationActive={false}
+              dataKey="AP CS Principles"
+              stroke={BLUE}
+              strokeWidth={2}
+              dot={{ r: 3, fill: BLUE }}
+              activeDot={{ r: 4 }}
+            />
+            <Line
+              isAnimationActive={false}
+              dataKey="AP CS A"
+              stroke={RED}
+              strokeWidth={2}
+              dot={{ r: 3, fill: RED }}
+              activeDot={{ r: 4 }}
+            />
+          </LineChart>
+        )}
+      </DeferredChart>
       <p className="text-xs text-gray-400 mt-3">
         Both peaked in 2024. CS Principles held roughly flat through 2025 before dipping; CS A fell
         in both 2025 and 2026, about 2.5x faster off the peak. Source: College Board.
@@ -270,25 +272,34 @@ function DeclinesBySourceChart() {
       </p>
       <MobileDeclinesList rows={declinesBySource} />
       <div className="hidden sm:block">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={300}>
-          <BarChart
-            layout="vertical"
-            data={data}
-            margin={{ top: 4, right: 40, left: 100, bottom: 0 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
-            <XAxis
-              type="number"
-              domain={[-20, 0]}
-              tickFormatter={(v) => `${v}%`}
-              tick={{ fontSize: 12 }}
-            />
-            <YAxis type="category" dataKey="source" tick={{ fontSize: 11 }} width={140} />
-            <Tooltip formatter={(v) => `${v}%`} />
-            <ReferenceLine x={0} stroke="#9CA3AF" />
-            <Bar dataKey="change" fill={RED} radius={[0, 2, 2, 0]} name="Change" barSize={28} />
-          </BarChart>
-        </ResponsiveContainer>
+        <DeferredChart height={300}>
+          {({ BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine }) => (
+            <BarChart
+              layout="vertical"
+              data={data}
+              margin={{ top: 4, right: 40, left: 100, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+              <XAxis
+                type="number"
+                domain={[-20, 0]}
+                tickFormatter={(v) => `${v}%`}
+                tick={{ fontSize: 12 }}
+              />
+              <YAxis type="category" dataKey="source" tick={{ fontSize: 11 }} width={140} />
+              <Tooltip formatter={(v) => `${v}%`} />
+              <ReferenceLine x={0} stroke="#9CA3AF" />
+              <Bar
+                isAnimationActive={false}
+                dataKey="change"
+                fill={RED}
+                radius={[0, 2, 2, 0]}
+                name="Change"
+                barSize={28}
+              />
+            </BarChart>
+          )}
+        </DeferredChart>
       </div>
       <p className="text-xs text-gray-400 mt-3">
         Windows differ: AP is a two-year change from the 2024 peak; UC is a two-year change;

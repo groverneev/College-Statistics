@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SchoolCard from "@/components/SchoolCard";
 import type { SchoolCardData } from "@/data/schools";
 
@@ -223,14 +223,19 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const activeLabel = SORT_OPTIONS.find((o) => o.value === sort)?.label;
   const activeFilterCount = Object.values(filters).reduce((n, values) => n + values.length, 0);
-  const visible = sortSchools(
-    schools.filter((school) => matchesFilters(school, filters)),
-    sort,
-    direction,
+  const visible = useMemo(
+    () =>
+      sortSchools(
+        activeFilterCount ? schools.filter((school) => matchesFilters(school, filters)) : schools,
+        sort,
+        direction,
+      ),
+    [schools, activeFilterCount, filters, sort, direction],
   );
 
   useEffect(() => {
-    setFilters(readFiltersFromUrl());
+    const initial = readFiltersFromUrl();
+    if (Object.values(initial).some((group) => group.length)) setFilters(initial);
   }, []);
 
   function updateFilters(next: Filters) {
@@ -247,6 +252,7 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
   }
 
   useEffect(() => {
+    if (!open && !openFilter) return;
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpen(false);
@@ -267,7 +273,7 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKey);
     };
-  }, []);
+  }, [open, openFilter]);
 
   return (
     <>
@@ -391,9 +397,9 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
       </div>
 
       {visible.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="school-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {visible.map((school) => (
-            <SchoolCard key={school.slug} school={school} showSaveButton />
+            <SchoolCard key={school.slug} school={school} />
           ))}
         </div>
       ) : (

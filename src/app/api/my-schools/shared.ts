@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { availableSchoolSlugs } from "@/data/schools";
+import { availableSchoolSlugs } from "@/data/school-index.generated";
 import { categoryEnum } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 

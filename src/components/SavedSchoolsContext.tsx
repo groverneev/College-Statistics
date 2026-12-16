@@ -1,9 +1,16 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import type { Category } from "@/db/schema";
 import { useSession } from "@/components/SessionProvider";
 import SignInPrompt from "@/components/SignInPrompt";
+
+export const CATEGORIES = [
+  { value: "REACH", label: "Reach", borderColor: "#ef4444", textClass: "text-red-600" },
+  { value: "TARGET", label: "Target", borderColor: "#f59e0b", textClass: "text-yellow-600" },
+  { value: "SAFETY", label: "Safety", borderColor: "#22c55e", textClass: "text-green-600" },
+  { value: "UNDECIDED", label: "Undecided", borderColor: "#9ca3af", textClass: "text-gray-500" },
+] as const satisfies { value: Category; label: string; borderColor: string; textClass: string }[];
 
 interface SavedSchool {
   schoolSlug: string;
@@ -18,7 +25,6 @@ export interface SignInPromptOptions {
 
 interface SavedSchoolsContextValue {
   savedSchools: SavedSchool[];
-  isSaved: (slug: string) => boolean;
   getCategory: (slug: string) => Category | null;
   saveSchool: (slug: string, category: Category) => Promise<void>;
   removeSchool: (slug: string) => Promise<void>;
@@ -27,13 +33,14 @@ interface SavedSchoolsContextValue {
   loading: boolean;
 }
 
+const EMPTY_SCHOOLS: SavedSchool[] = [];
 const SavedSchoolsContext = createContext<SavedSchoolsContextValue | null>(null);
 
 export function SavedSchoolsProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   const userId = session?.user.id;
   const isLoggedIn = !!userId;
-  const [savedSchools, setSavedSchools] = useState<SavedSchool[]>([]);
+  const [savedSchools, setSavedSchools] = useState<SavedSchool[]>(EMPTY_SCHOOLS);
   const [loading, setLoading] = useState(false);
   const [signInPromptOpen, setSignInPromptOpen] = useState(false);
   const [signInPromptOptions, setSignInPromptOptions] = useState<SignInPromptOptions>({});
@@ -45,26 +52,29 @@ export function SavedSchoolsProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (!userId) {
-      setSavedSchools([]);
+      setLoading(false);
+      setSavedSchools(EMPTY_SCHOOLS);
       return;
     }
+    const controller = new AbortController();
     setLoading(true);
-    fetch("/api/my-schools")
-      .then((r) => r.json())
-      .then((data) => setSavedSchools(data))
+    fetch("/api/my-schools", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!controller.signal.aborted && Array.isArray(data)) setSavedSchools(data);
+      })
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [userId]);
 
-  const isSaved = useCallback(
-    (slug: string) => savedSchools.some((s) => s.schoolSlug === slug),
+  const categories = useMemo(
+    () => new Map(savedSchools.map((s) => [s.schoolSlug, s.category])),
     [savedSchools],
   );
-
-  const getCategory = useCallback(
-    (slug: string) => savedSchools.find((s) => s.schoolSlug === slug)?.category ?? null,
-    [savedSchools],
-  );
+  const getCategory = useCallback((slug: string) => categories.get(slug) ?? null, [categories]);
 
   const saveSchool = useCallback(async (slug: string, category: Category) => {
     setSavedSchools((prev) => {
@@ -97,19 +107,21 @@ export function SavedSchoolsProvider({ children }: { children: React.ReactNode }
     }
   }, []);
 
+  const value = useMemo(
+    () => ({
+      savedSchools,
+      getCategory,
+      saveSchool,
+      removeSchool,
+      promptSignIn,
+      isLoggedIn,
+      loading,
+    }),
+    [savedSchools, getCategory, saveSchool, removeSchool, promptSignIn, isLoggedIn, loading],
+  );
+
   return (
-    <SavedSchoolsContext.Provider
-      value={{
-        savedSchools,
-        isSaved,
-        getCategory,
-        saveSchool,
-        removeSchool,
-        promptSignIn,
-        isLoggedIn,
-        loading,
-      }}
-    >
+    <SavedSchoolsContext.Provider value={value}>
       {children}
       <SignInPrompt
         open={signInPromptOpen}

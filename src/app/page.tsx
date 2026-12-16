@@ -2,9 +2,8 @@ import Link from "@/components/HoverLink";
 import SearchBar from "@/components/SearchBar";
 import ExploreTiles from "@/components/ExploreTiles";
 import SchoolCarousel from "@/components/SchoolCarousel";
-import HomeSavedSchools from "@/components/HomeSavedSchools";
 import HeroTrendChart, { type HeroSeries, type HeroPoint } from "@/components/HeroTrendChart";
-import { allSchools, schoolCardMap, schoolCards, schoolDataMap } from "@/data/schools";
+import { allSchools, schoolCards, schoolDataMap } from "@/data/schools";
 import { getSortedYears } from "@/utils/dataHelpers";
 import { pageMetadata } from "@/lib/seo";
 
@@ -92,25 +91,22 @@ export default function HomePage() {
         <div className="relative max-w-6xl mx-auto px-6 sm:px-4">
           <div className="max-w-4xl mx-auto">
             <h1
-              className="hero-rise text-4xl sm:text-5xl md:text-6xl font-semibold mb-5"
+              className="text-4xl sm:text-5xl md:text-6xl font-semibold mb-5"
               style={{ color: "#0d0e10", letterSpacing: "-0.025em", lineHeight: 1.08 }}
             >
               College Admissions Data, Simplified
             </h1>
-            <p
-              className="hero-rise text-base sm:text-lg max-w-2xl mx-auto mb-8"
-              style={{ color: "#5a5f66", animationDelay: "0.1s" }}
-            >
+            <p className="text-base sm:text-lg max-w-2xl mx-auto mb-8" style={{ color: "#5a5f66" }}>
               Free, accurate, and transparent college insights, sourced directly from official
               Common Data Set reports.
             </p>
           </div>
 
-          <div className="hero-rise relative z-20" style={{ animationDelay: "0.18s" }}>
+          <div className="relative z-20">
             <SearchBar />
           </div>
 
-          <div className="hero-rise mt-5" style={{ animationDelay: "0.21s" }}>
+          <div className="mt-5">
             <Link href="/schools" className="hero-browse-btn">
               Browse all Schools
               <span aria-hidden>&rarr;</span>
@@ -118,8 +114,8 @@ export default function HomePage() {
           </div>
 
           <div
-            className="hero-rise flex flex-wrap items-center justify-center gap-x-3 gap-y-2 mt-7 mb-14 text-sm"
-            style={{ color: "#6b7078", animationDelay: "0.24s" }}
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 mt-7 mb-14 text-sm"
+            style={{ color: "#6b7078" }}
           >
             {chips.map((chip) => (
               <span key={chip} className="rounded-full border border-black/8 bg-white px-3 py-1.5">
@@ -132,9 +128,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <HomeSavedSchools schools={schoolCardMap} />
-
-      <SchoolCarousel schools={schoolCards} />
+      <SchoolCarousel initialSchools={schoolCards.slice(0, 5)} count={schoolCards.length} />
 
       <ExploreTiles />
     </div>

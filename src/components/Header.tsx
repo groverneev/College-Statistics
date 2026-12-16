@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import HeaderSearch from "@/components/HeaderSearch";
 import { useSavedSchools } from "@/components/SavedSchoolsContext";
 import { useSession } from "@/components/SessionProvider";
-import { signInWithGoogle, signOut } from "@/lib/auth-client";
+import { signInWithGoogle, signOut } from "@/lib/auth-actions";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -29,6 +29,7 @@ export default function Header() {
   }, [isHome]);
 
   useEffect(() => {
+    if (!userMenuOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setUserMenuOpen(false);
@@ -36,7 +37,7 @@ export default function Header() {
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [userMenuOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;

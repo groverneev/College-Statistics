@@ -64,7 +64,7 @@ export default function SchoolSearchResults({
           <button
             type="button"
             onClick={() => onSelect(school.slug)}
-            onMouseMove={() => onHighlight(index)}
+            onMouseEnter={() => onHighlight(index)}
             className={`w-full min-h-11 px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
               index === highlightedIndex ? "bg-gray-100" : ""
             }`}

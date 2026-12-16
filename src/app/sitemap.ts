@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { allSchools } from "@/data/schools";
 import { trends } from "@/data/trends/index";
-import { lastCommitDate } from "@/lib/gitDates";
+import { lastCommitDates } from "@/lib/gitDates";
 import { SITE_URL } from "@/lib/seo";
 
 // Files that shape every school page, so a template change counts as an update to each one.
@@ -23,9 +23,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
+  const lastCommitDate = lastCommitDates("src/data/schools", SCHOOL_TEMPLATE);
   const schoolPages: MetadataRoute.Sitemap = allSchools.map((school) => ({
     url: `${SITE_URL}/${school.slug}`,
-    lastModified: lastCommitDate(`src/data/schools/${school.slug}.json`, ...SCHOOL_TEMPLATE),
+    lastModified: lastCommitDate(`src/data/schools/${school.slug}.json`),
     changeFrequency: "monthly",
     priority: 0.9,
   }));

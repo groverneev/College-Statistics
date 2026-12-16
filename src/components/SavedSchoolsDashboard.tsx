@@ -1,28 +1,13 @@
 "use client";
 
 import Link from "@/components/HoverLink";
-import type { SchoolCardData } from "@/data/schools";
+import { schoolCards } from "@/data/school-index.generated";
 import SchoolCard from "@/components/SchoolCard";
-import { useSavedSchools } from "@/components/SavedSchoolsContext";
+import { CATEGORIES, useSavedSchools } from "@/components/SavedSchoolsContext";
 
-import type { Category } from "@/db/schema";
+const schools = Object.fromEntries(schoolCards.map((school) => [school.slug, school]));
 
-const CATEGORY_CONFIG: {
-  value: Category;
-  label: string;
-  borderColor: string;
-}[] = [
-  { value: "REACH", label: "Reach", borderColor: "#ef4444" },
-  { value: "TARGET", label: "Target", borderColor: "#f59e0b" },
-  { value: "SAFETY", label: "Safety", borderColor: "#22c55e" },
-  { value: "UNDECIDED", label: "Undecided", borderColor: "#9ca3af" },
-];
-
-interface SavedSchoolsDashboardProps {
-  schools: Record<string, SchoolCardData>;
-}
-
-export default function SavedSchoolsDashboard({ schools }: SavedSchoolsDashboardProps) {
+export default function SavedSchoolsDashboard() {
   const { savedSchools } = useSavedSchools();
   const hasSaved = savedSchools.length > 0;
 
@@ -47,7 +32,7 @@ export default function SavedSchoolsDashboard({ schools }: SavedSchoolsDashboard
 
       {hasSaved ? (
         <div className="space-y-10">
-          {CATEGORY_CONFIG.map(({ value, label, borderColor }) => {
+          {CATEGORIES.map(({ value, label, borderColor }) => {
             const schoolsInCategory = savedSchools.filter((school) => school.category === value);
             if (schoolsInCategory.length === 0) {
               return null;
@@ -70,9 +55,7 @@ export default function SavedSchoolsDashboard({ schools }: SavedSchoolsDashboard
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {schoolsInCategory.map(({ schoolSlug }) => {
                     const school = schools[schoolSlug];
-                    return school ? (
-                      <SchoolCard key={schoolSlug} school={school} showSaveButton />
-                    ) : null;
+                    return school ? <SchoolCard key={schoolSlug} school={school} /> : null;
                   })}
                 </div>
               </div>

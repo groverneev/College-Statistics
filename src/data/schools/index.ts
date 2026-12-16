@@ -1269,44 +1269,13 @@ export const schoolDataMap: Record<string, SchoolData> = Object.fromEntries(
   allSchools.map((school) => [school.slug, school]),
 );
 
-export const SCHOOL_COLORS: Record<string, string> = Object.fromEntries(
-  Object.entries(SCHOOL_METADATA).map(([slug, metadata]) => [slug, metadata.color]),
-);
-
-export const SCHOOL_ALIASES: Record<string, string[]> = Object.fromEntries(
-  Object.entries(SCHOOL_METADATA).map(([slug, metadata]) => [slug, metadata.aliases ?? []]),
-);
-
-export const FEATURED_SCHOOL_SLUGS = Object.entries(SCHOOL_METADATA)
-  .filter(([, metadata]) => metadata.featured)
-  .map(([slug]) => slug);
-
-export const featuredSchools: SchoolData[] = FEATURED_SCHOOL_SLUGS.map(
-  (slug) => schoolDataMap[slug],
-).filter((school): school is SchoolData => Boolean(school));
-
-export const availableSchoolSlugs = allSchools.map((school) => school.slug);
-
-export const searchableSchools: SearchableSchool[] = allSchools.map((school) => {
-  const latestYear = getLatestYear(school);
-  const latestData = latestYear ? school.years[latestYear] : null;
-
-  return {
-    name: school.name,
-    slug: school.slug,
-    acceptanceRate: latestData?.admissions.acceptanceRate ?? 0,
-    aliases: SCHOOL_ALIASES[school.slug] ?? [],
-  };
-});
-
 export function getSchoolColor(slug: string): string {
-  return SCHOOL_COLORS[slug] ?? "#4B5563";
+  return SCHOOL_METADATA[slug]?.color ?? "#4B5563";
 }
 
 /**
  * Small, serializable summary of a school for cards, chips and lists.
- * Client components receive these as props instead of importing the full
- * school JSON, which would ship every school's data to the browser.
+ * Client components use props or the generated index to avoid importing full CDS histories.
  */
 export interface SchoolCardData {
   slug: string;

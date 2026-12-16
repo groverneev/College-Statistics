@@ -47,9 +47,16 @@ export function latestReported<T>(
   return null;
 }
 
+const numberFormat = new Intl.NumberFormat("en-US");
+const currencyFormat = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
 export function formatNumber(num: number | null | undefined): string {
   if (typeof num !== "number" || !Number.isFinite(num)) return "-";
-  return new Intl.NumberFormat("en-US").format(num);
+  return numberFormat.format(num);
 }
 
 export function formatPercent(num: number | null | undefined): string {
@@ -59,9 +66,5 @@ export function formatPercent(num: number | null | undefined): string {
 
 export function formatCurrency(num: number | null | undefined): string {
   if (typeof num !== "number" || !Number.isFinite(num)) return "-";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(num);
+  return currencyFormat.format(num);
 }

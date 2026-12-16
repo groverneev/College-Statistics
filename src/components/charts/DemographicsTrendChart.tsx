@@ -2,15 +2,7 @@
 
 import type { YearData } from "@/lib/types";
 import { formatNumber } from "@/utils/dataHelpers";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 
 interface DemographicsTrendChartProps {
   yearData: Record<string, YearData>;
@@ -106,51 +98,51 @@ export default function DemographicsTrendChart({
         <div>
           <h4 className="text-sm font-medium text-gray-600 mb-3">Enrollment Over Time</h4>
           <div className="h-64">
-            <ResponsiveContainer
-              initialDimension={{ width: 1, height: 1 }}
-              width="100%"
-              height="100%"
-            >
-              <LineChart data={enrollmentData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                <XAxis
-                  dataKey="year"
-                  tick={{ fontSize: 12, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                />
-                <YAxis
-                  width={44}
-                  tick={{ fontSize: 10, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                  tickFormatter={(v) => formatNumber(v)}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "white",
-                    border: "1px solid #e5e5e5",
-                    borderRadius: "8px",
-                  }}
-                  formatter={(value) => [formatNumber(value as number), ""]}
-                  labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="undergraduate"
-                  name="Undergraduate"
-                  stroke={schoolColor}
-                  strokeWidth={3}
-                  dot={{ fill: schoolColor, r: 4 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="graduate"
-                  name="Graduate"
-                  stroke="#27ae60"
-                  strokeWidth={2}
-                  dot={{ fill: "#27ae60", r: 3 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <DeferredChart>
+              {({ LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+                <LineChart data={enrollmentData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fontSize: 12, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                  />
+                  <YAxis
+                    width={44}
+                    tick={{ fontSize: 10, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                    tickFormatter={(v) => formatNumber(v)}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "white",
+                      border: "1px solid #e5e5e5",
+                      borderRadius: "8px",
+                    }}
+                    formatter={(value) => [formatNumber(value as number), ""]}
+                    labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="undergraduate"
+                    name="Undergraduate"
+                    stroke={schoolColor}
+                    strokeWidth={3}
+                    dot={{ fill: schoolColor, r: 4 }}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="graduate"
+                    name="Graduate"
+                    stroke="#27ae60"
+                    strokeWidth={2}
+                    dot={{ fill: "#27ae60", r: 3 }}
+                  />
+                </LineChart>
+              )}
+            </DeferredChart>
           </div>
           <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
             <span className="flex items-center gap-1.5">
@@ -169,84 +161,88 @@ export default function DemographicsTrendChart({
             Demographics Over Time (% of Undergraduates)
           </h4>
           <div className="h-80">
-            <ResponsiveContainer
-              initialDimension={{ width: 1, height: 1 }}
-              width="100%"
-              height="100%"
-            >
-              <LineChart data={demographicsData} margin={{ bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                <XAxis
-                  dataKey="year"
-                  tick={{ fontSize: 12, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                />
-                <YAxis
-                  width={36}
-                  tick={{ fontSize: 10, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                  tickFormatter={(v) => `${v.toFixed(0)}%`}
-                  domain={[0, "auto"]}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "white",
-                    border: "1px solid #e5e5e5",
-                    borderRadius: "8px",
-                  }}
-                  formatter={(value) => [`${(value as number).toFixed(1)}%`, ""]}
-                  labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="white"
-                  name={RACE_LABELS.white}
-                  stroke={RACE_COLORS.white}
-                  strokeWidth={2}
-                  dot={{ fill: RACE_COLORS.white, r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="asian"
-                  name={RACE_LABELS.asian}
-                  stroke={RACE_COLORS.asian}
-                  strokeWidth={2}
-                  dot={{ fill: RACE_COLORS.asian, r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="hispanicLatino"
-                  name={RACE_LABELS.hispanicLatino}
-                  stroke={RACE_COLORS.hispanicLatino}
-                  strokeWidth={2}
-                  dot={{ fill: RACE_COLORS.hispanicLatino, r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="blackAfricanAmerican"
-                  name={RACE_LABELS.blackAfricanAmerican}
-                  stroke={RACE_COLORS.blackAfricanAmerican}
-                  strokeWidth={2}
-                  dot={{ fill: RACE_COLORS.blackAfricanAmerican, r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="international"
-                  name={RACE_LABELS.international}
-                  stroke={RACE_COLORS.international}
-                  strokeWidth={2}
-                  dot={{ fill: RACE_COLORS.international, r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="twoOrMoreRaces"
-                  name={RACE_LABELS.twoOrMoreRaces}
-                  stroke={RACE_COLORS.twoOrMoreRaces}
-                  strokeWidth={2}
-                  dot={{ fill: RACE_COLORS.twoOrMoreRaces, r: 3 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <DeferredChart>
+              {({ LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+                <LineChart data={demographicsData} margin={{ bottom: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fontSize: 12, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                  />
+                  <YAxis
+                    width={36}
+                    tick={{ fontSize: 10, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                    tickFormatter={(v) => `${v.toFixed(0)}%`}
+                    domain={[0, "auto"]}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "white",
+                      border: "1px solid #e5e5e5",
+                      borderRadius: "8px",
+                    }}
+                    formatter={(value) => [`${(value as number).toFixed(1)}%`, ""]}
+                    labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="white"
+                    name={RACE_LABELS.white}
+                    stroke={RACE_COLORS.white}
+                    strokeWidth={2}
+                    dot={{ fill: RACE_COLORS.white, r: 3 }}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="asian"
+                    name={RACE_LABELS.asian}
+                    stroke={RACE_COLORS.asian}
+                    strokeWidth={2}
+                    dot={{ fill: RACE_COLORS.asian, r: 3 }}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="hispanicLatino"
+                    name={RACE_LABELS.hispanicLatino}
+                    stroke={RACE_COLORS.hispanicLatino}
+                    strokeWidth={2}
+                    dot={{ fill: RACE_COLORS.hispanicLatino, r: 3 }}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="blackAfricanAmerican"
+                    name={RACE_LABELS.blackAfricanAmerican}
+                    stroke={RACE_COLORS.blackAfricanAmerican}
+                    strokeWidth={2}
+                    dot={{ fill: RACE_COLORS.blackAfricanAmerican, r: 3 }}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="international"
+                    name={RACE_LABELS.international}
+                    stroke={RACE_COLORS.international}
+                    strokeWidth={2}
+                    dot={{ fill: RACE_COLORS.international, r: 3 }}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="twoOrMoreRaces"
+                    name={RACE_LABELS.twoOrMoreRaces}
+                    stroke={RACE_COLORS.twoOrMoreRaces}
+                    strokeWidth={2}
+                    dot={{ fill: RACE_COLORS.twoOrMoreRaces, r: 3 }}
+                  />
+                </LineChart>
+              )}
+            </DeferredChart>
           </div>
           <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 text-xs text-gray-600">
             {Object.entries(RACE_LABELS).map(([key, label]) => (

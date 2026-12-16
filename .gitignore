@@ -29,3 +29,4 @@ next-env.d.ts
 
 /tmp/
 /public/search-index.json
+/src/data/school-index.generated.js

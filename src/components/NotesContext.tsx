@@ -9,6 +9,7 @@ export interface SchoolNote {
 }
 
 interface NotesContextValue {
+  requestNotes: () => void;
   notes: SchoolNote[];
   getNote: (slug: string) => string | null;
   hasNote: (slug: string) => boolean;
@@ -18,27 +19,38 @@ interface NotesContextValue {
   loading: boolean;
 }
 
+const EMPTY_NOTES: SchoolNote[] = [];
 const NotesContext = createContext<NotesContextValue | null>(null);
 
 export function NotesProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   const userId = session?.user.id;
   const isLoggedIn = !!userId;
-  const [notes, setNotes] = useState<SchoolNote[]>([]);
+  const [requested, setRequested] = useState(false);
+  const requestNotes = useCallback(() => setRequested(true), []);
+  const [notes, setNotes] = useState<SchoolNote[]>(EMPTY_NOTES);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (!requested) return;
     if (!userId) {
-      setNotes([]);
+      setLoading(false);
+      setNotes(EMPTY_NOTES);
       return;
     }
+    const controller = new AbortController();
     setLoading(true);
-    fetch("/api/my-notes")
-      .then((r) => r.json())
-      .then((data) => setNotes(data))
+    fetch("/api/my-notes", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!controller.signal.aborted && Array.isArray(data)) setNotes(data);
+      })
       .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [userId]);
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [userId, requested]);
 
   const getNote = useCallback(
     (slug: string) => notes.find((n) => n.schoolSlug === slug)?.body ?? null,
@@ -89,7 +101,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <NotesContext.Provider
-      value={{ notes, getNote, hasNote, saveNote, deleteNote, isLoggedIn, loading }}
+      value={{ requestNotes, notes, getNote, hasNote, saveNote, deleteNote, isLoggedIn, loading }}
     >
       {children}
     </NotesContext.Provider>
@@ -98,6 +110,8 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
 
 export function useNotes() {
   const ctx = useContext(NotesContext);
+  const requestNotes = ctx?.isLoggedIn ? ctx.requestNotes : undefined;
+  useEffect(() => requestNotes?.(), [requestNotes]);
   if (!ctx) throw new Error("useNotes must be used within NotesProvider");
   return ctx;
 }

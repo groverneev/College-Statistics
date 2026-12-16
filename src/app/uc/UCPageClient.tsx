@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { formatNumber as fmtNum } from "@/utils/dataHelpers";
 import {
   type UCYearData,
   type UCDisciplineData,
@@ -28,11 +29,6 @@ function yieldRate(d: UCDisciplineData): number | null {
 function fmtPct(n: number | null, decimals = 0): string {
   if (n === null) return "-";
   return `${(n * 100).toFixed(decimals)}%`;
-}
-
-function fmtNum(n: number | null): string {
-  if (n === null) return "-";
-  return new Intl.NumberFormat("en-US").format(n);
 }
 
 function fmtGpa(range: [number, number] | null): string {

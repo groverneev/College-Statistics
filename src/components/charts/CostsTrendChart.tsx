@@ -2,15 +2,7 @@
 
 import type { YearData } from "@/lib/types";
 import { formatCurrency } from "@/utils/dataHelpers";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 
 interface CostsTrendChartProps {
   yearData: Record<string, YearData>;
@@ -61,59 +53,64 @@ export default function CostsTrendChart({ yearData, schoolColor }: CostsTrendCha
       </div>
 
       <div className="h-72">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height="100%">
-          <AreaChart data={trendData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-            <XAxis
-              dataKey="year"
-              tick={{ fontSize: 12, fill: "#666" }}
-              axisLine={{ stroke: "#e5e5e5" }}
-            />
-            <YAxis
-              width={44}
-              tick={{ fontSize: 10, fill: "#666" }}
-              axisLine={{ stroke: "#e5e5e5" }}
-              tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "white",
-                border: "1px solid #e5e5e5",
-                borderRadius: "8px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-              }}
-              formatter={(value, name) => [
-                formatCurrency(value as number),
-                name === "tuition" ? "Tuition" : name === "fees" ? "Fees" : "Room & Board",
-              ]}
-              labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
-            />
-            <Area
-              type="monotone"
-              dataKey="tuition"
-              stackId="1"
-              stroke={schoolColor}
-              fill={schoolColor}
-              fillOpacity={0.8}
-            />
-            <Area
-              type="monotone"
-              dataKey="fees"
-              stackId="1"
-              stroke="#e67e22"
-              fill="#e67e22"
-              fillOpacity={0.8}
-            />
-            <Area
-              type="monotone"
-              dataKey="roomAndBoard"
-              stackId="1"
-              stroke="#27ae60"
-              fill="#27ae60"
-              fillOpacity={0.8}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+        <DeferredChart>
+          {({ AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+            <AreaChart data={trendData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+              <XAxis
+                dataKey="year"
+                tick={{ fontSize: 12, fill: "#666" }}
+                axisLine={{ stroke: "#e5e5e5" }}
+              />
+              <YAxis
+                width={44}
+                tick={{ fontSize: 10, fill: "#666" }}
+                axisLine={{ stroke: "#e5e5e5" }}
+                tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "white",
+                  border: "1px solid #e5e5e5",
+                  borderRadius: "8px",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                }}
+                formatter={(value, name) => [
+                  formatCurrency(value as number),
+                  name === "tuition" ? "Tuition" : name === "fees" ? "Fees" : "Room & Board",
+                ]}
+                labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
+              />
+              <Area
+                isAnimationActive={false}
+                type="monotone"
+                dataKey="tuition"
+                stackId="1"
+                stroke={schoolColor}
+                fill={schoolColor}
+                fillOpacity={0.8}
+              />
+              <Area
+                isAnimationActive={false}
+                type="monotone"
+                dataKey="fees"
+                stackId="1"
+                stroke="#e67e22"
+                fill="#e67e22"
+                fillOpacity={0.8}
+              />
+              <Area
+                isAnimationActive={false}
+                type="monotone"
+                dataKey="roomAndBoard"
+                stackId="1"
+                stroke="#27ae60"
+                fill="#27ae60"
+                fillOpacity={0.8}
+              />
+            </AreaChart>
+          )}
+        </DeferredChart>
       </div>
       <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
         <span className="flex items-center gap-1.5">

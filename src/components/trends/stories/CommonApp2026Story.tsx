@@ -1,29 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Cell,
-  ReferenceLine,
-  ResponsiveContainer,
-  LabelList,
-} from "recharts";
+import useMediaQuery from "@/components/useMediaQuery";
+import DeferredChart from "@/components/charts/DeferredChart";
 
-function useIsMobile(breakpoint = 640) {
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < breakpoint);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, [breakpoint]);
-  return isMobile;
-}
 import {
   platformStats,
   demographicGrowth,
@@ -118,7 +97,7 @@ function PlatformStats() {
 
 function DemographicGrowthChart() {
   const sorted = [...demographicGrowth].sort((a, b) => b.growth - a.growth);
-  const isMobile = useIsMobile();
+  const isMobile = useMediaQuery("(max-width: 639px)");
 
   const yAxisWidth = isMobile ? 116 : 164;
   const leftMargin = isMobile ? 0 : 168;
@@ -134,51 +113,63 @@ function DemographicGrowthChart() {
       <p className="text-sm text-gray-500 mb-5">
         % change in applicants vs the same point in the prior season
       </p>
-      <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={380}>
-        <BarChart
-          layout="vertical"
-          data={sorted}
-          margin={{ top: 4, right: rightMargin, left: leftMargin, bottom: 4 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
-          <XAxis
-            type="number"
-            tickFormatter={(v) => `${v}%`}
-            tick={{ fontSize: tickFontSize }}
-            domain={[-2, 12]}
-          />
-          <YAxis
-            type="category"
-            dataKey="group"
-            tick={{ fontSize: tickFontSize }}
-            width={yAxisWidth}
-          />
-          <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
-          <ReferenceLine x={0} stroke="#9CA3AF" />
-          <Bar dataKey="growth" radius={[0, 3, 3, 0]} name="Growth">
-            <LabelList
-              dataKey="growth"
-              position="right"
-              formatter={fmtPct}
-              style={{ fontSize: labelFontSize, fontWeight: 600, fill: "#374151" }}
+      <DeferredChart height={380}>
+        {({
+          BarChart,
+          Bar,
+          XAxis,
+          YAxis,
+          CartesianGrid,
+          Tooltip,
+          Cell,
+          ReferenceLine,
+          LabelList,
+        }) => (
+          <BarChart
+            layout="vertical"
+            data={sorted}
+            margin={{ top: 4, right: rightMargin, left: leftMargin, bottom: 4 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+            <XAxis
+              type="number"
+              tickFormatter={(v) => `${v}%`}
+              tick={{ fontSize: tickFontSize }}
+              domain={[-2, 12]}
             />
-            {sorted.map((entry) => (
-              <Cell
-                key={entry.group}
-                fill={
-                  entry.group === "All Applicants"
-                    ? NEUTRAL
-                    : entry.growth >= 5
-                      ? ACCENT
-                      : entry.growth >= 2
-                        ? "#60A5FA"
-                        : "#D1D5DB"
-                }
+            <YAxis
+              type="category"
+              dataKey="group"
+              tick={{ fontSize: tickFontSize }}
+              width={yAxisWidth}
+            />
+            <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
+            <ReferenceLine x={0} stroke="#9CA3AF" />
+            <Bar isAnimationActive={false} dataKey="growth" radius={[0, 3, 3, 0]} name="Growth">
+              <LabelList
+                dataKey="growth"
+                position="right"
+                formatter={fmtPct}
+                style={{ fontSize: labelFontSize, fontWeight: 600, fill: "#374151" }}
               />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+              {sorted.map((entry) => (
+                <Cell
+                  key={entry.group}
+                  fill={
+                    entry.group === "All Applicants"
+                      ? NEUTRAL
+                      : entry.growth >= 5
+                        ? ACCENT
+                        : entry.growth >= 2
+                          ? "#60A5FA"
+                          : "#D1D5DB"
+                  }
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        )}
+      </DeferredChart>
       <p className="text-xs text-gray-400 mt-2">
         Source: Common App Deadline Update, 2025-2026, through February 1. URM = underrepresented
         minority (Black/AA, Latinx, American Indian/AK Native, Native Hawaiian/Pacific Islander).
@@ -204,26 +195,38 @@ function InternationalRegionChart() {
         }))}
       />
       <div className="hidden lg:block">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={220}>
-          <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="region" tick={{ fontSize: 12 }} />
-            <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[-20, 8]} />
-            <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
-            <ReferenceLine y={0} stroke="#9CA3AF" />
-            <Bar dataKey="growth" radius={[3, 3, 0, 0]} name="Growth">
-              <LabelList
-                dataKey="growth"
-                position="top"
-                formatter={fmtPct}
-                style={{ fontSize: 11, fontWeight: 600, fill: "#374151" }}
-              />
-              {data.map((entry) => (
-                <Cell key={entry.region} fill={entry.growth >= 0 ? POSITIVE : NEGATIVE} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <DeferredChart height={220}>
+          {({
+            BarChart,
+            Bar,
+            XAxis,
+            YAxis,
+            CartesianGrid,
+            Tooltip,
+            Cell,
+            ReferenceLine,
+            LabelList,
+          }) => (
+            <BarChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="region" tick={{ fontSize: 12 }} />
+              <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[-20, 8]} />
+              <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
+              <ReferenceLine y={0} stroke="#9CA3AF" />
+              <Bar isAnimationActive={false} dataKey="growth" radius={[3, 3, 0, 0]} name="Growth">
+                <LabelList
+                  dataKey="growth"
+                  position="top"
+                  formatter={fmtPct}
+                  style={{ fontSize: 11, fontWeight: 600, fill: "#374151" }}
+                />
+                {data.map((entry) => (
+                  <Cell key={entry.region} fill={entry.growth >= 0 ? POSITIVE : NEGATIVE} />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </DeferredChart>
       </div>
       <p className="text-xs text-gray-400 mt-2">
         Source: Common App Deadline Update, 2025-2026, through February 1.
@@ -254,52 +257,64 @@ function CountryChangesChart() {
         }))}
       />
       <div className="hidden lg:block">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={260}>
-          <BarChart
-            layout="vertical"
-            data={data}
-            margin={{ top: 4, right: 64, left: 80, bottom: 4 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
-            <XAxis
-              type="number"
-              tickFormatter={(v) => `${v}%`}
-              tick={{ fontSize: 12 }}
-              domain={[-50, 150]}
-            />
-            <YAxis type="category" dataKey="country" tick={{ fontSize: 12 }} width={76} />
-            <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
-            <ReferenceLine x={0} stroke="#9CA3AF" />
-            <Bar dataKey="growth" radius={[0, 3, 3, 0]} name="Growth">
-              <LabelList
-                dataKey="growth"
-                content={(props) => {
-                  const x = Number(props.x ?? 0);
-                  const y = Number(props.y ?? 0);
-                  const width = Number(props.width ?? 0);
-                  const height = Number(props.height ?? 0);
-                  const value = Number(props.value ?? 0);
-                  return (
-                    <text
-                      x={x + Math.max(width, 0) + 4}
-                      y={y + height / 2}
-                      textAnchor="start"
-                      dominantBaseline="middle"
-                      fontSize={11}
-                      fontWeight={600}
-                      fill="#374151"
-                    >
-                      {fmtPct(value)}
-                    </text>
-                  );
-                }}
+        <DeferredChart height={260}>
+          {({
+            BarChart,
+            Bar,
+            XAxis,
+            YAxis,
+            CartesianGrid,
+            Tooltip,
+            Cell,
+            ReferenceLine,
+            LabelList,
+          }) => (
+            <BarChart
+              layout="vertical"
+              data={data}
+              margin={{ top: 4, right: 64, left: 80, bottom: 4 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+              <XAxis
+                type="number"
+                tickFormatter={(v) => `${v}%`}
+                tick={{ fontSize: 12 }}
+                domain={[-50, 150]}
               />
-              {data.map((entry) => (
-                <Cell key={entry.country} fill={entry.growth >= 0 ? POSITIVE : NEGATIVE} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+              <YAxis type="category" dataKey="country" tick={{ fontSize: 12 }} width={76} />
+              <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
+              <ReferenceLine x={0} stroke="#9CA3AF" />
+              <Bar isAnimationActive={false} dataKey="growth" radius={[0, 3, 3, 0]} name="Growth">
+                <LabelList
+                  dataKey="growth"
+                  content={(props) => {
+                    const x = Number(props.x ?? 0);
+                    const y = Number(props.y ?? 0);
+                    const width = Number(props.width ?? 0);
+                    const height = Number(props.height ?? 0);
+                    const value = Number(props.value ?? 0);
+                    return (
+                      <text
+                        x={x + Math.max(width, 0) + 4}
+                        y={y + height / 2}
+                        textAnchor="start"
+                        dominantBaseline="middle"
+                        fontSize={11}
+                        fontWeight={600}
+                        fill="#374151"
+                      >
+                        {fmtPct(value)}
+                      </text>
+                    );
+                  }}
+                />
+                {data.map((entry) => (
+                  <Cell key={entry.country} fill={entry.growth >= 0 ? POSITIVE : NEGATIVE} />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </DeferredChart>
       </div>
       <p className="text-xs text-gray-400 mt-2">
         Source: Common App Deadline Update, 2025-2026, through February 1.
@@ -319,26 +334,41 @@ function ScoreReportingChart() {
         rows={scoreReportingGrowth.map((row) => ({ label: row.group, value: row.growth }))}
       />
       <div className="hidden lg:block">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={180}>
-          <BarChart data={scoreReportingGrowth} margin={{ top: 4, right: 60, left: 16, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="group" tick={{ fontSize: 13 }} />
-            <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[-10, 15]} />
-            <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
-            <ReferenceLine y={0} stroke="#9CA3AF" />
-            <Bar dataKey="growth" radius={[3, 3, 0, 0]} name="Growth">
-              <LabelList
-                dataKey="growth"
-                position="top"
-                formatter={fmtPct}
-                style={{ fontSize: 12, fontWeight: 700, fill: "#374151" }}
-              />
-              {scoreReportingGrowth.map((entry) => (
-                <Cell key={entry.group} fill={entry.growth >= 0 ? ACCENT : NEGATIVE} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <DeferredChart height={180}>
+          {({
+            BarChart,
+            Bar,
+            XAxis,
+            YAxis,
+            CartesianGrid,
+            Tooltip,
+            Cell,
+            ReferenceLine,
+            LabelList,
+          }) => (
+            <BarChart
+              data={scoreReportingGrowth}
+              margin={{ top: 4, right: 60, left: 16, bottom: 4 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="group" tick={{ fontSize: 13 }} />
+              <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[-10, 15]} />
+              <Tooltip formatter={fmtPct} cursor={{ fill: LIGHT_GRAY }} />
+              <ReferenceLine y={0} stroke="#9CA3AF" />
+              <Bar isAnimationActive={false} dataKey="growth" radius={[3, 3, 0, 0]} name="Growth">
+                <LabelList
+                  dataKey="growth"
+                  position="top"
+                  formatter={fmtPct}
+                  style={{ fontSize: 12, fontWeight: 700, fill: "#374151" }}
+                />
+                {scoreReportingGrowth.map((entry) => (
+                  <Cell key={entry.group} fill={entry.growth >= 0 ? ACCENT : NEGATIVE} />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </DeferredChart>
       </div>
     </div>
   );
@@ -362,25 +392,33 @@ function TestRequirementChart() {
         unsigned
       />
       <div className="hidden lg:block">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={200}>
-          <BarChart
-            data={testRequirementHistory}
-            margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="season" tick={{ fontSize: 12 }} />
-            <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[0, 65]} />
-            <Tooltip formatter={(v) => [`${v}%`, "Members requiring scores"]} />
-            <Bar dataKey="pctRequiring" fill={ACCENT} radius={[3, 3, 0, 0]} name="% Requiring">
-              <LabelList
+        <DeferredChart height={200}>
+          {({ BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LabelList }) => (
+            <BarChart
+              data={testRequirementHistory}
+              margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="season" tick={{ fontSize: 12 }} />
+              <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[0, 65]} />
+              <Tooltip formatter={(v) => [`${v}%`, "Members requiring scores"]} />
+              <Bar
+                isAnimationActive={false}
                 dataKey="pctRequiring"
-                position="top"
-                formatter={(v: unknown) => (typeof v === "number" ? `${v}%` : "")}
-                style={{ fontSize: 11, fontWeight: 600, fill: "#374151" }}
-              />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+                fill={ACCENT}
+                radius={[3, 3, 0, 0]}
+                name="% Requiring"
+              >
+                <LabelList
+                  dataKey="pctRequiring"
+                  position="top"
+                  formatter={(v: unknown) => (typeof v === "number" ? `${v}%` : "")}
+                  style={{ fontSize: 11, fontWeight: 600, fill: "#374151" }}
+                />
+              </Bar>
+            </BarChart>
+          )}
+        </DeferredChart>
       </div>
       <p className="text-xs text-gray-400 mt-2">
         Only 2019-20 and 2023-24 through 2025-26 are explicitly reported in the source document.
@@ -408,34 +446,36 @@ function SelectivityChart() {
         }))}
       />
       <div className="hidden lg:block">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height={240}>
-          <BarChart data={selectivityGrowth} margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="band" tick={{ fontSize: 12 }} tickLine={false} />
-            <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[0, 10]} />
-            <Tooltip
-              formatter={(v) => [`+${v}%`, "Application growth"]}
-              labelFormatter={(label, payload) => {
-                const row = payload?.[0]?.payload;
-                return `${label} (${row?.admitRange ?? ""})`;
-              }}
-            />
-            <Bar dataKey="growth" radius={[3, 3, 0, 0]} name="Growth">
-              <LabelList
-                dataKey="growth"
-                position="top"
-                formatter={(v: unknown) => (typeof v === "number" ? `+${v}%` : "")}
-                style={{ fontSize: 12, fontWeight: 700, fill: "#374151" }}
+        <DeferredChart height={240}>
+          {({ BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell, LabelList }) => (
+            <BarChart data={selectivityGrowth} margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="band" tick={{ fontSize: 12 }} tickLine={false} />
+              <YAxis tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12 }} domain={[0, 10]} />
+              <Tooltip
+                formatter={(v) => [`+${v}%`, "Application growth"]}
+                labelFormatter={(label, payload) => {
+                  const row = payload?.[0]?.payload;
+                  return `${label} (${row?.admitRange ?? ""})`;
+                }}
               />
-              {selectivityGrowth.map((entry) => (
-                <Cell
-                  key={entry.band}
-                  fill={entry.band === "Most Selective" ? "#9CA3AF" : ACCENT}
+              <Bar isAnimationActive={false} dataKey="growth" radius={[3, 3, 0, 0]} name="Growth">
+                <LabelList
+                  dataKey="growth"
+                  position="top"
+                  formatter={(v: unknown) => (typeof v === "number" ? `+${v}%` : "")}
+                  style={{ fontSize: 12, fontWeight: 700, fill: "#374151" }}
                 />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+                {selectivityGrowth.map((entry) => (
+                  <Cell
+                    key={entry.band}
+                    fill={entry.band === "Most Selective" ? "#9CA3AF" : ACCENT}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </DeferredChart>
       </div>
       <p className="text-xs text-gray-400 mt-2">
         "Most Selective" = member admit rates below 25%, which includes all schools tracked on this

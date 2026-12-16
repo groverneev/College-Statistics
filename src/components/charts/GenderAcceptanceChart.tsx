@@ -3,15 +3,7 @@
 import { useState } from "react";
 import type { YearData } from "@/lib/types";
 import { formatPercent } from "@/utils/dataHelpers";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 
 interface GenderAcceptanceChartProps {
   yearData: Record<string, YearData>;
@@ -90,59 +82,63 @@ export default function GenderAcceptanceChart({ yearData }: GenderAcceptanceChar
       </div>
 
       <div className="h-72 sm:h-80">
-        <ResponsiveContainer initialDimension={{ width: 1, height: 1 }} width="100%" height="100%">
-          <LineChart data={trendData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-            <XAxis
-              dataKey="year"
-              tick={{ fontSize: 12, fill: "#666" }}
-              axisLine={{ stroke: "#e5e5e5" }}
-            />
-            <YAxis
-              width={36}
-              tick={{ fontSize: 10, fill: "#666" }}
-              axisLine={{ stroke: "#e5e5e5" }}
-              tickFormatter={(v) => `${Math.round(v)}%`}
-              domain={[0, rateAxisMax]}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "white",
-                border: "1px solid #e5e5e5",
-                borderRadius: "8px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-              }}
-              formatter={(value, name) => [
-                `${(value as number).toFixed(1)}%`,
-                name === "women" ? "Women" : "Men",
-              ]}
-              labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
-            />
-            <Line
-              type="monotone"
-              dataKey="women"
-              stroke={WOMEN_COLOR}
-              strokeWidth={3}
-              strokeOpacity={isDimmed("women") ? 0.2 : 1}
-              dot={{
-                fill: WOMEN_COLOR,
-                strokeWidth: 2,
-                r: 5,
-                opacity: isDimmed("women") ? 0.2 : 1,
-              }}
-              activeDot={{ r: 7 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="men"
-              stroke={MEN_COLOR}
-              strokeWidth={3}
-              strokeOpacity={isDimmed("men") ? 0.2 : 1}
-              dot={{ fill: MEN_COLOR, strokeWidth: 2, r: 5, opacity: isDimmed("men") ? 0.2 : 1 }}
-              activeDot={{ r: 7 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        <DeferredChart>
+          {({ LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+            <LineChart data={trendData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+              <XAxis
+                dataKey="year"
+                tick={{ fontSize: 12, fill: "#666" }}
+                axisLine={{ stroke: "#e5e5e5" }}
+              />
+              <YAxis
+                width={36}
+                tick={{ fontSize: 10, fill: "#666" }}
+                axisLine={{ stroke: "#e5e5e5" }}
+                tickFormatter={(v) => `${Math.round(v)}%`}
+                domain={[0, rateAxisMax]}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "white",
+                  border: "1px solid #e5e5e5",
+                  borderRadius: "8px",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                }}
+                formatter={(value, name) => [
+                  `${(value as number).toFixed(1)}%`,
+                  name === "women" ? "Women" : "Men",
+                ]}
+                labelFormatter={(label) => `${label}-${parseInt(label as string, 10) + 1}`}
+              />
+              <Line
+                isAnimationActive={false}
+                type="monotone"
+                dataKey="women"
+                stroke={WOMEN_COLOR}
+                strokeWidth={3}
+                strokeOpacity={isDimmed("women") ? 0.2 : 1}
+                dot={{
+                  fill: WOMEN_COLOR,
+                  strokeWidth: 2,
+                  r: 5,
+                  opacity: isDimmed("women") ? 0.2 : 1,
+                }}
+                activeDot={{ r: 7 }}
+              />
+              <Line
+                isAnimationActive={false}
+                type="monotone"
+                dataKey="men"
+                stroke={MEN_COLOR}
+                strokeWidth={3}
+                strokeOpacity={isDimmed("men") ? 0.2 : 1}
+                dot={{ fill: MEN_COLOR, strokeWidth: 2, r: 5, opacity: isDimmed("men") ? 0.2 : 1 }}
+                activeDot={{ r: 7 }}
+              />
+            </LineChart>
+          )}
+        </DeferredChart>
       </div>
     </div>
   );

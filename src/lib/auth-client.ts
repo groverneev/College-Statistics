@@ -8,13 +8,3 @@ export const { signIn, signOut } = authClient;
 export const useAuthSession = authClient.useSession;
 
 export type Session = typeof authClient.$Infer.Session;
-
-/**
- * Readable marker set next to the httpOnly session cookie by the auth route handler, so the
- * browser can skip the get-session request for visitors who never signed in.
- */
-export const SIGNED_IN_COOKIE = "cs_signed_in";
-
-export function signInWithGoogle() {
-  return signIn.social({ provider: "google", callbackURL: window.location.pathname });
-}

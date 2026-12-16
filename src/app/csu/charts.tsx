@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { formatNumber as fmtNum } from "@/utils/dataHelpers";
 
 export const TEAL = "#0A84A8";
 export const TEAL_DEEP = "#08465A";
@@ -38,10 +39,7 @@ export function inkOn(fill: string): string {
   return i >= 0 && i <= 3 ? "#1a1a1a" : "#ffffff";
 }
 
-export function fmtNum(n: number | null | undefined): string {
-  if (n == null) return "-";
-  return new Intl.NumberFormat("en-US").format(n);
-}
+export { fmtNum };
 
 export function fmtPct(n: number | null | undefined, decimals = 1): string {
   if (n == null) return "-";

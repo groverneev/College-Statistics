@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 import { ogFonts } from "@/app/_og/fonts";
-import { allSchools, getSchoolColor, schoolDataMap } from "@/data/schools";
+import { availableSchoolSlugs, latestYears, schoolCards } from "@/data/school-index.generated";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
-import { formatPercent, getLatestYear } from "@/utils/dataHelpers";
+import { formatPercent } from "@/utils/dataHelpers";
 
 export const alt = "College Statistics – acceptance rates, test scores, costs and aid by college";
 export const size = { width: 1200, height: 630 };
@@ -24,10 +24,10 @@ function shortYear(year: string | null) {
 
 export default function Image() {
   const rows = CHART_SCHOOLS.flatMap(({ slug, label }) => {
-    const school = schoolDataMap[slug];
-    const year = school ? getLatestYear(school) : null;
-    const rate = year ? school.years[year].admissions.acceptanceRate : null;
-    return typeof rate === "number" ? [{ label, rate, year, color: getSchoolColor(slug) }] : [];
+    const school = schoolCards.find((card) => card.slug === slug);
+    return school && school.acceptanceRate !== null
+      ? [{ label, rate: school.acceptanceRate, year: latestYears[slug], color: school.color }]
+      : [];
   });
   const year = shortYear(rows[0]?.year ?? null);
 
@@ -58,7 +58,7 @@ export default function Image() {
             Real admissions numbers.
           </div>
           <div style={{ fontSize: 30, color: "#4b5563", marginTop: 24, lineHeight: 1.3 }}>
-            {`Acceptance rates, test scores, costs and aid for ${allSchools.length} colleges.`}
+            {`Acceptance rates, test scores, costs and aid for ${availableSchoolSlugs.length} colleges.`}
           </div>
         </div>
         <div style={{ fontSize: 26, color: "#6b7280" }}>{new URL(SITE_URL).host}</div>

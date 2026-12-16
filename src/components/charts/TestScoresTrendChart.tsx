@@ -2,16 +2,7 @@
 
 import { useState } from "react";
 import type { YearData } from "@/lib/types";
-import {
-  AreaChart,
-  Area,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import DeferredChart from "@/components/charts/DeferredChart";
 
 interface TestScoresTrendChartProps {
   yearData: Record<string, YearData>;
@@ -129,65 +120,67 @@ export default function TestScoresTrendChart({ yearData, schoolColor }: TestScor
       {activeView === "composite" ? (
         <>
           <div className="h-64">
-            <ResponsiveContainer
-              initialDimension={{ width: 1, height: 1 }}
-              width="100%"
-              height="100%"
-            >
-              <AreaChart data={satTrendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                <XAxis
-                  dataKey="year"
-                  tick={{ fontSize: 12, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                />
-                <YAxis
-                  width={42}
-                  domain={[
-                    axisMin(satTrendData.flatMap((point) => [point.p25, point.p50, point.p75])),
-                    1600,
-                  ]}
-                  tick={{ fontSize: 10, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                />
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  content={({ active, payload }) => {
-                    if (active && payload?.length) {
-                      const d = payload[0].payload;
-                      return (
-                        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
-                          <p className="font-semibold text-gray-800">{d.fullYear}</p>
-                          <p className="text-sm text-gray-600">75th: {d.p75}</p>
-                          {d.p50 != null && <p className="text-sm text-gray-600">50th: {d.p50}</p>}
-                          <p className="text-sm text-gray-600">25th: {d.p25}</p>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="range"
-                  fill={schoolColor}
-                  fillOpacity={0.3}
-                  stroke={schoolColor}
-                  strokeWidth={2}
-                  name="range"
-                />
-                {hasReportedMedian && (
-                  <Line
-                    type="monotone"
-                    dataKey="p50"
-                    stroke="#2980b9"
-                    strokeWidth={3}
-                    dot={{ fill: "#2980b9", r: 5 }}
-                    name="p50"
+            <DeferredChart>
+              {({ AreaChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+                <AreaChart data={satTrendData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fontSize: 12, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
                   />
-                )}
-              </AreaChart>
-            </ResponsiveContainer>
+                  <YAxis
+                    width={42}
+                    domain={[
+                      axisMin(satTrendData.flatMap((point) => [point.p25, point.p50, point.p75])),
+                      1600,
+                    ]}
+                    tick={{ fontSize: 10, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                  />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    content={({ active, payload }) => {
+                      if (active && payload?.length) {
+                        const d = payload[0].payload;
+                        return (
+                          <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
+                            <p className="font-semibold text-gray-800">{d.fullYear}</p>
+                            <p className="text-sm text-gray-600">75th: {d.p75}</p>
+                            {d.p50 != null && (
+                              <p className="text-sm text-gray-600">50th: {d.p50}</p>
+                            )}
+                            <p className="text-sm text-gray-600">25th: {d.p25}</p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Area
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="range"
+                    fill={schoolColor}
+                    fillOpacity={0.3}
+                    stroke={schoolColor}
+                    strokeWidth={2}
+                    name="range"
+                  />
+                  {hasReportedMedian && (
+                    <Line
+                      isAnimationActive={false}
+                      type="monotone"
+                      dataKey="p50"
+                      stroke="#2980b9"
+                      strokeWidth={3}
+                      dot={{ fill: "#2980b9", r: 5 }}
+                      name="p50"
+                    />
+                  )}
+                </AreaChart>
+              )}
+            </DeferredChart>
           </div>
           <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
             {hasReportedMedian && (
@@ -231,69 +224,69 @@ export default function TestScoresTrendChart({ yearData, schoolColor }: TestScor
       ) : (
         <>
           <div className="h-64">
-            <ResponsiveContainer
-              initialDimension={{ width: 1, height: 1 }}
-              width="100%"
-              height="100%"
-            >
-              <AreaChart data={sectionTrendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                <XAxis
-                  dataKey="year"
-                  tick={{ fontSize: 12, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                />
-                <YAxis
-                  width={42}
-                  domain={[
-                    axisMin(sectionTrendData.flatMap((point) => [point.rw.p25, point.math.p25])),
-                    800,
-                  ]}
-                  tick={{ fontSize: 10, fill: "#666" }}
-                  axisLine={{ stroke: "#e5e5e5" }}
-                />
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  content={({ active, payload }) => {
-                    if (active && payload?.length) {
-                      const d = payload[0].payload;
-                      return (
-                        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
-                          <p className="font-semibold text-gray-800">{d.fullYear}</p>
-                          <p className="text-sm text-gray-600">
-                            Reading &amp; Writing: {formatRange(d.rw)}
-                            {d.rw.p50 != null && ` (median ${d.rw.p50})`}
-                          </p>
-                          <p className="text-sm text-gray-600">
-                            Math: {formatRange(d.math)}
-                            {d.math.p50 != null && ` (median ${d.math.p50})`}
-                          </p>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="rwRange"
-                  fill={READING_COLOR}
-                  fillOpacity={0.25}
-                  stroke={READING_COLOR}
-                  strokeWidth={2}
-                  name="rwRange"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="mathRange"
-                  fill={MATH_COLOR}
-                  fillOpacity={0.25}
-                  stroke={MATH_COLOR}
-                  strokeWidth={2}
-                  name="mathRange"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            <DeferredChart>
+              {({ AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip }) => (
+                <AreaChart data={sectionTrendData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fontSize: 12, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                  />
+                  <YAxis
+                    width={42}
+                    domain={[
+                      axisMin(sectionTrendData.flatMap((point) => [point.rw.p25, point.math.p25])),
+                      800,
+                    ]}
+                    tick={{ fontSize: 10, fill: "#666" }}
+                    axisLine={{ stroke: "#e5e5e5" }}
+                  />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    content={({ active, payload }) => {
+                      if (active && payload?.length) {
+                        const d = payload[0].payload;
+                        return (
+                          <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
+                            <p className="font-semibold text-gray-800">{d.fullYear}</p>
+                            <p className="text-sm text-gray-600">
+                              Reading &amp; Writing: {formatRange(d.rw)}
+                              {d.rw.p50 != null && ` (median ${d.rw.p50})`}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              Math: {formatRange(d.math)}
+                              {d.math.p50 != null && ` (median ${d.math.p50})`}
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Area
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="rwRange"
+                    fill={READING_COLOR}
+                    fillOpacity={0.25}
+                    stroke={READING_COLOR}
+                    strokeWidth={2}
+                    name="rwRange"
+                  />
+                  <Area
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="mathRange"
+                    fill={MATH_COLOR}
+                    fillOpacity={0.25}
+                    stroke={MATH_COLOR}
+                    strokeWidth={2}
+                    name="mathRange"
+                  />
+                </AreaChart>
+              )}
+            </DeferredChart>
           </div>
           <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
             <span className="flex items-center gap-1.5">

@@ -1,6 +1,6 @@
 import { toNextJsHandler } from "better-auth/next-js";
 import { auth } from "@/lib/auth";
-import { SIGNED_IN_COOKIE } from "@/lib/auth-client";
+import { SIGNED_IN_COOKIE } from "@/lib/auth-actions";
 
 const handler = toNextJsHandler(auth);
 const SESSION_COOKIE = /^(__Secure-)?better-auth\.session_token=([^;]*)/;

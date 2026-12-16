@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import SchoolSearchResults, { searchSchools } from "@/components/SchoolSearchResults";
 import { loadSearchIndex, useSearchIndex } from "@/lib/searchIndex";
@@ -14,9 +14,10 @@ export default function SearchBar() {
   const router = useRouter();
   const schools = useSearchIndex(isOpen);
 
-  const results = schools ? searchSchools(schools, query) : [];
+  const results = useMemo(() => (schools ? searchSchools(schools, query) : []), [schools, query]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
@@ -25,7 +26,7 @@ export default function SearchBar() {
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isOpen]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
@@ -93,7 +94,7 @@ export default function SearchBar() {
           onFocus={() => setIsOpen(true)}
           onClick={() => setIsOpen(true)}
           placeholder="Search for a college..."
-          className="search-input-animate w-full pl-12 pr-4 py-4 text-lg rounded-full border-2 border-black/10 focus:outline-none focus:border-indigo-400 text-gray-800 placeholder-gray-500 bg-white"
+          className="search-input w-full pl-12 pr-4 py-4 text-lg rounded-full border-2 border-black/10 focus:outline-none focus:border-indigo-400 text-gray-800 placeholder-gray-500 bg-white"
           autoComplete="off"
         />
       </div>
