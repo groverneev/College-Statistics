@@ -1,4 +1,13 @@
-import { boolean, index, pgEnum, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 const timestamps = {
   createdAt: timestamp("createdAt", { precision: 3 }).notNull().defaultNow(),
@@ -69,6 +78,13 @@ export const verifications = pgTable(
   },
   (t) => [index("Verification_identifier_idx").on(t.identifier)],
 );
+
+/** Sign-in codes sent to each address in the current window, so one inbox can't be flooded. */
+export const emailCodeSends = pgTable("EmailCodeSend", {
+  email: text("email").primaryKey(),
+  count: integer("count").notNull(),
+  windowStart: timestamp("windowStart", { precision: 3 }).notNull(),
+});
 
 export const categoryEnum = pgEnum("Category", ["REACH", "TARGET", "SAFETY", "UNDECIDED"]);
 export type Category = (typeof categoryEnum.enumValues)[number];
