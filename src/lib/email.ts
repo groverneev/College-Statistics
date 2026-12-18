@@ -2,24 +2,44 @@ import { APIError } from "better-auth/api";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { emailCodeSends } from "@/db/schema";
+import { RESEND_COOLDOWN_SECONDS } from "@/lib/auth-actions";
 
 const FROM = process.env.EMAIL_FROM ?? "College Statistics <login@collegestatistics.org>";
 const MAX_CODES_PER_HOUR = 5;
 
-/** Counts this send against the address and refuses once it has had too many codes this hour. */
-async function claimSend(email: string) {
+/**
+ * Counts a send against the address. Refuses when the last code went out under a minute ago, or
+ * once the address has had too many codes this hour. Must run before Better Auth makes the new
+ * code, or a refused send would still replace the code the user already has.
+ */
+export async function claimSend(email: string) {
   const windowExpired = sql`${emailCodeSends.windowStart} < now() - interval '1 hour'`;
   const [row] = await db
     .insert(emailCodeSends)
-    .values({ email, count: 1, windowStart: sql`now()` })
+    .values({ email, count: 1, windowStart: sql`now()`, lastSentAt: sql`now()` })
     .onConflictDoUpdate({
       target: emailCodeSends.email,
       set: {
         count: sql`case when ${windowExpired} then 1 else ${emailCodeSends.count} + 1 end`,
         windowStart: sql`case when ${windowExpired} then now() else ${emailCodeSends.windowStart} end`,
+        lastSentAt: sql`now()`,
       },
+      setWhere: sql`${emailCodeSends.lastSentAt} <= now() - make_interval(secs => ${RESEND_COOLDOWN_SECONDS})`,
     })
     .returning({ count: emailCodeSends.count });
+
+  if (!row) {
+    const [last] = await db
+      .select({
+        wait: sql<number>`ceil(${RESEND_COOLDOWN_SECONDS} - extract(epoch from now() - ${emailCodeSends.lastSentAt}))::int`,
+      })
+      .from(emailCodeSends)
+      .where(sql`${emailCodeSends.email} = ${email}`);
+    const seconds = Math.max(1, last?.wait ?? RESEND_COOLDOWN_SECONDS);
+    throw new APIError("TOO_MANY_REQUESTS", {
+      message: `Wait ${seconds} second${seconds === 1 ? "" : "s"} before requesting another code.`,
+    });
+  }
 
   if (row.count > MAX_CODES_PER_HOUR) {
     throw new APIError("TOO_MANY_REQUESTS", {
@@ -29,8 +49,6 @@ async function claimSend(email: string) {
 }
 
 export async function sendSignInCode(email: string, code: string) {
-  await claimSend(email);
-
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     if (process.env.NODE_ENV === "production") throw new Error("RESEND_API_KEY is not set");

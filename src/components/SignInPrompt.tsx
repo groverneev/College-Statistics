@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { sendEmailCode, signInWithGoogle, verifyEmailCode } from "@/lib/auth-actions";
+import {
+  RESEND_COOLDOWN_SECONDS,
+  sendEmailCode,
+  signInWithGoogle,
+  verifyEmailCode,
+} from "@/lib/auth-actions";
 
 interface SignInPromptProps {
   open: boolean;
@@ -29,7 +34,14 @@ export default function SignInPrompt({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resent, setResent] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
   const codeInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const timer = setTimeout(() => setResendIn((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendIn]);
 
   useEffect(() => {
     if (!open) return;
@@ -71,6 +83,7 @@ export default function SignInPrompt({
     setStep("code");
     setCode("");
     setResent(isResend);
+    setResendIn(RESEND_COOLDOWN_SECONDS);
   }
 
   async function verify() {
@@ -217,11 +230,11 @@ export default function SignInPrompt({
               </button>
               <button
                 type="button"
-                disabled={busy}
+                disabled={busy || resendIn > 0}
                 onClick={() => sendCode(true)}
-                className="min-h-11 text-gray-500 hover:text-gray-800 disabled:text-gray-300"
+                className="min-h-11 text-gray-500 tabular-nums hover:text-gray-800 disabled:text-gray-300"
               >
-                Resend code
+                {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
               </button>
             </div>
           </>

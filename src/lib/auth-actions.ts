@@ -4,6 +4,9 @@
  */
 export const SIGNED_IN_COOKIE = "cs_signed_in";
 
+/** How long an address has to wait between sign-in codes. */
+export const RESEND_COOLDOWN_SECONDS = 60;
+
 export async function signInWithGoogle() {
   const { signIn } = await import("./auth-client");
   return signIn.social({ provider: "google", callbackURL: window.location.pathname });

@@ -84,6 +84,7 @@ export const emailCodeSends = pgTable("EmailCodeSend", {
   email: text("email").primaryKey(),
   count: integer("count").notNull(),
   windowStart: timestamp("windowStart", { precision: 3 }).notNull(),
+  lastSentAt: timestamp("lastSentAt", { precision: 3 }).notNull().defaultNow(),
 });
 
 export const categoryEnum = pgEnum("Category", ["REACH", "TARGET", "SAFETY", "UNDECIDED"]);
