@@ -1,0 +1,793 @@
+{
+  "name": "University of Arkansas",
+  "slug": "universityofarkansas",
+  "profile": {
+    "admissionsFactors": {
+      "sourceYear": "2025-2026",
+      "sourcePdf": "College-Data/universityofarkansas/universityofarkansas-cds-2025-2026.pdf",
+      "section": "C7",
+      "academic": {
+        "rigorOfSecondarySchoolRecord": "considered",
+        "classRank": "considered",
+        "academicGpa": "very_important",
+        "standardizedTestScores": "considered",
+        "applicationEssay": "considered",
+        "recommendations": "considered"
+      },
+      "nonacademic": {
+        "interview": "not_considered",
+        "extracurricularActivities": "considered",
+        "talentAbility": "considered",
+        "characterPersonalQualities": "considered",
+        "firstGeneration": "considered",
+        "alumniRelation": "considered",
+        "geographicalResidence": "considered",
+        "stateResidency": "considered",
+        "religiousAffiliationCommitment": "not_considered",
+        "volunteerWork": "considered",
+        "workExperience": "considered",
+        "levelOfApplicantsInterest": "not_considered"
+      }
+    }
+  },
+  "years": {
+    "2016-2017": {
+      "admissions": {
+        "byGender": {
+          "men": {
+            "applied": 9201,
+            "admitted": 5704,
+            "enrolled": 2223
+          },
+          "women": {
+            "applied": 12338,
+            "admitted": 7909,
+            "enrolled": 2744
+          }
+        },
+        "applied": 21539,
+        "admitted": 13613,
+        "enrolled": 4967,
+        "acceptanceRate": 0.632,
+        "yield": 0.3649
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.25,
+          "readingWriting": {
+            "p25": 500,
+            "p75": 600
+          },
+          "math": {
+            "p25": 510,
+            "p75": 620
+          }
+        },
+        "act": {
+          "submissionRate": 0.93,
+          "composite": {
+            "p25": 23,
+            "p75": 29
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 22548,
+          "graduate": 4646,
+          "total": 27194
+        },
+        "byRace": {
+          "international": 678,
+          "hispanicLatino": 1819,
+          "blackAfricanAmerican": 1066,
+          "white": 17020,
+          "americanIndianAlaskaNative": 239,
+          "asian": 542,
+          "nativeHawaiianPacificIslander": 19,
+          "twoOrMoreRaces": 747,
+          "unknown": 113
+        }
+      },
+      "costs": {
+        "tuition": 7384,
+        "fees": 1678,
+        "roomAndBoard": 10704,
+        "totalCOA": 19766
+      },
+      "financialAid": {
+        "averageAidPackage": 9440,
+        "averageNeedBasedGrant": 7025,
+        "percentReceivingAid": 0.4053,
+        "percentNeedFullyMet": 0.1249
+      }
+    },
+    "2017-2018": {
+      "admissions": {
+        "byGender": {
+          "men": {
+            "applied": 9036,
+            "admitted": 5945,
+            "enrolled": 2283
+          },
+          "women": {
+            "applied": 12679,
+            "admitted": 8379,
+            "enrolled": 2782
+          }
+        },
+        "applied": 21715,
+        "admitted": 14324,
+        "enrolled": 5065,
+        "acceptanceRate": 0.6596,
+        "yield": 0.3536
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.24,
+          "readingWriting": {
+            "p25": 560,
+            "p75": 640
+          },
+          "math": {
+            "p25": 550,
+            "p75": 640
+          }
+        },
+        "act": {
+          "submissionRate": 0.93,
+          "composite": {
+            "p25": 23,
+            "p75": 29
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 23044,
+          "graduate": 4514,
+          "total": 27558
+        },
+        "byRace": {
+          "international": 669,
+          "hispanicLatino": 1996,
+          "blackAfricanAmerican": 1015,
+          "white": 17338,
+          "americanIndianAlaskaNative": 210,
+          "asian": 566,
+          "nativeHawaiianPacificIslander": 16,
+          "twoOrMoreRaces": 822,
+          "unknown": 124
+        }
+      },
+      "costs": {
+        "tuition": 7384,
+        "fees": 1746,
+        "roomAndBoard": 11020,
+        "totalCOA": 20150
+      },
+      "financialAid": {
+        "averageAidPackage": 9830,
+        "averageNeedBasedGrant": 7650,
+        "percentReceivingAid": 0.4064,
+        "percentNeedFullyMet": 0.1303
+      }
+    },
+    "2018-2019": {
+      "admissions": {
+        "byGender": {
+          "men": {
+            "applied": 7811,
+            "admitted": 5958,
+            "enrolled": 2216
+          },
+          "women": {
+            "applied": 10921,
+            "admitted": 8554,
+            "enrolled": 2789
+          }
+        },
+        "applied": 18732,
+        "admitted": 14512,
+        "enrolled": 5005,
+        "acceptanceRate": 0.7747,
+        "yield": 0.3449
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.26,
+          "readingWriting": {
+            "p25": 560,
+            "p75": 650
+          },
+          "math": {
+            "p25": 540,
+            "p75": 640
+          }
+        },
+        "act": {
+          "submissionRate": 0.9,
+          "composite": {
+            "p25": 23,
+            "p75": 29
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 23386,
+          "graduate": 4392,
+          "total": 27778
+        },
+        "byRace": {
+          "international": 644,
+          "hispanicLatino": 2076,
+          "blackAfricanAmerican": 954,
+          "white": 17560,
+          "americanIndianAlaskaNative": 202,
+          "asian": 577,
+          "nativeHawaiianPacificIslander": 20,
+          "twoOrMoreRaces": 950,
+          "unknown": 133
+        }
+      },
+      "costs": {
+        "tuition": 7568,
+        "fees": 1816,
+        "roomAndBoard": 11330,
+        "totalCOA": 20714
+      },
+      "financialAid": {
+        "averageAidPackage": 9896,
+        "averageNeedBasedGrant": 7799,
+        "percentReceivingAid": 0.4061,
+        "percentNeedFullyMet": 0.1408
+      }
+    },
+    "2019-2020": {
+      "admissions": {
+        "byGender": {
+          "men": {
+            "applied": 7305,
+            "admitted": 5574,
+            "enrolled": 2080
+          },
+          "women": {
+            "applied": 10608,
+            "admitted": 8235,
+            "enrolled": 2521
+          }
+        },
+        "applied": 17913,
+        "admitted": 13809,
+        "enrolled": 4601,
+        "acceptanceRate": 0.7709,
+        "yield": 0.3332
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.26,
+          "composite": {
+            "p25": 1130,
+            "p75": 1280
+          },
+          "readingWriting": {
+            "p25": 570,
+            "p75": 650
+          },
+          "math": {
+            "p25": 550,
+            "p75": 650
+          }
+        },
+        "act": {
+          "submissionRate": 0.89,
+          "composite": {
+            "p25": 23,
+            "p75": 30
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 23025,
+          "graduate": 4534,
+          "total": 27559
+        },
+        "byRace": {
+          "international": 595,
+          "hispanicLatino": 2118,
+          "blackAfricanAmerican": 906,
+          "white": 17199,
+          "americanIndianAlaskaNative": 210,
+          "asian": 581,
+          "nativeHawaiianPacificIslander": 18,
+          "twoOrMoreRaces": 977,
+          "unknown": 153
+        }
+      },
+      "costs": {
+        "tuition": 7568,
+        "fees": 1816,
+        "roomAndBoard": 11330,
+        "totalCOA": 20714
+      },
+      "financialAid": {
+        "averageAidPackage": 10337,
+        "averageNeedBasedGrant": 8253,
+        "percentReceivingAid": 0.3943,
+        "percentNeedFullyMet": 0.1574
+      }
+    },
+    "2020-2021": {
+      "admissions": {
+        "byGender": {
+          "men": {
+            "applied": 8176,
+            "admitted": 6232,
+            "enrolled": 2058
+          },
+          "women": {
+            "applied": 11601,
+            "admitted": 9129,
+            "enrolled": 2668
+          }
+        },
+        "applied": 19777,
+        "admitted": 15361,
+        "enrolled": 4726,
+        "acceptanceRate": 0.7767,
+        "yield": 0.3077
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.24,
+          "composite": {
+            "p25": 1110,
+            "p75": 1270
+          },
+          "readingWriting": {
+            "p25": 550,
+            "p75": 640
+          },
+          "math": {
+            "p25": 540,
+            "p75": 640
+          }
+        },
+        "act": {
+          "submissionRate": 0.89,
+          "composite": {
+            "p25": 23,
+            "p75": 29
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 22825,
+          "graduate": 4737,
+          "total": 27562
+        },
+        "byRace": {
+          "international": 498,
+          "hispanicLatino": 2250,
+          "blackAfricanAmerican": 944,
+          "white": 16859,
+          "americanIndianAlaskaNative": 166,
+          "asian": 614,
+          "nativeHawaiianPacificIslander": 27,
+          "twoOrMoreRaces": 1012,
+          "unknown": 248
+        }
+      },
+      "costs": {
+        "tuition": 7666,
+        "fees": 1908,
+        "roomAndBoard": 11942,
+        "totalCOA": 21516
+      },
+      "financialAid": {
+        "averageAidPackage": 10385,
+        "averageNeedBasedGrant": 8594,
+        "percentReceivingAid": 0.3784,
+        "percentNeedFullyMet": 0.1553
+      }
+    },
+    "2021-2022": {
+      "admissions": {
+        "applied": 21462,
+        "admitted": 17743,
+        "enrolled": 6063,
+        "byGender": {
+          "men": {
+            "applied": 8507,
+            "admitted": 6871,
+            "enrolled": 2532
+          },
+          "women": {
+            "applied": 12955,
+            "admitted": 10872,
+            "enrolled": 3531
+          }
+        },
+        "acceptanceRate": 0.8267,
+        "yield": 0.3417
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.26,
+          "composite": {
+            "p25": 1050,
+            "p75": 1210
+          },
+          "readingWriting": {
+            "p25": 530,
+            "p75": 620
+          },
+          "math": {
+            "p25": 520,
+            "p75": 600
+          }
+        },
+        "act": {
+          "submissionRate": 0.78,
+          "composite": {
+            "p25": 21,
+            "p75": 28
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 24265,
+          "graduate": 4803,
+          "total": 29068
+        },
+        "byRace": {
+          "international": 433,
+          "hispanicLatino": 2492,
+          "blackAfricanAmerican": 1070,
+          "white": 17727,
+          "americanIndianAlaskaNative": 186,
+          "asian": 670,
+          "nativeHawaiianPacificIslander": 30,
+          "twoOrMoreRaces": 1121,
+          "unknown": 267
+        }
+      },
+      "costs": {
+        "tuition": 7666,
+        "fees": 1990,
+        "roomAndBoard": 12368,
+        "totalCOA": 22024
+      },
+      "financialAid": {
+        "averageAidPackage": 10228,
+        "averageNeedBasedGrant": 8439,
+        "percentReceivingAid": 0.3635,
+        "percentNeedFullyMet": 0.15
+      }
+    },
+    "2022-2023": {
+      "admissions": {
+        "byGender": {
+          "men": {
+            "applied": 10960,
+            "admitted": 8396,
+            "enrolled": 3165
+          },
+          "women": {
+            "applied": 15250,
+            "admitted": 12295,
+            "enrolled": 3931
+          }
+        },
+        "applied": 26210,
+        "admitted": 20691,
+        "enrolled": 7096,
+        "acceptanceRate": 0.7894,
+        "yield": 0.343
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.31,
+          "composite": {
+            "p25": 1040,
+            "p50": 1120,
+            "p75": 1210
+          },
+          "readingWriting": {
+            "p25": 520,
+            "p50": 560,
+            "p75": 610
+          },
+          "math": {
+            "p25": 510,
+            "p50": 550,
+            "p75": 610
+          }
+        },
+        "act": {
+          "submissionRate": 0.75,
+          "composite": {
+            "p25": 21,
+            "p50": 24,
+            "p75": 28
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 26269,
+          "graduate": 4667,
+          "total": 30936
+        },
+        "byRace": {
+          "international": 407,
+          "hispanicLatino": 2813,
+          "blackAfricanAmerican": 1132,
+          "white": 19443,
+          "americanIndianAlaskaNative": 215,
+          "asian": 737,
+          "nativeHawaiianPacificIslander": 33,
+          "twoOrMoreRaces": 1228,
+          "unknown": 261
+        }
+      },
+      "costs": {
+        "tuition": 7666,
+        "fees": 2082,
+        "roomAndBoard": 13290,
+        "totalCOA": 23038
+      },
+      "financialAid": {
+        "averageAidPackage": 10340,
+        "averageNeedBasedGrant": 8582,
+        "percentReceivingAid": 0.3518,
+        "percentNeedFullyMet": 0.152
+      }
+    },
+    "2023-2024": {
+      "admissions": {
+        "applied": 28173,
+        "admitted": 20191,
+        "enrolled": 6336,
+        "byGender": {
+          "men": {
+            "applied": 11649,
+            "admitted": 7959,
+            "enrolled": 2625
+          },
+          "women": {
+            "applied": 16524,
+            "admitted": 12232,
+            "enrolled": 3711
+          }
+        },
+        "earlyAction": {
+          "applied": 20873,
+          "admitted": 16813
+        },
+        "acceptanceRate": 0.7167,
+        "yield": 0.3138
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.27,
+          "composite": {
+            "p25": 1050,
+            "p50": 1130,
+            "p75": 1220
+          },
+          "readingWriting": {
+            "p25": 530,
+            "p50": 570,
+            "p75": 620
+          },
+          "math": {
+            "p25": 510,
+            "p50": 560,
+            "p75": 600
+          }
+        },
+        "act": {
+          "submissionRate": 0.77,
+          "composite": {
+            "p25": 21,
+            "p50": 24,
+            "p75": 28
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 27472,
+          "graduate": 4668,
+          "total": 32140
+        },
+        "byRace": {
+          "international": 356,
+          "hispanicLatino": 3015,
+          "blackAfricanAmerican": 1086,
+          "white": 20463,
+          "americanIndianAlaskaNative": 226,
+          "asian": 786,
+          "nativeHawaiianPacificIslander": 43,
+          "twoOrMoreRaces": 1268,
+          "unknown": 229
+        }
+      },
+      "costs": {
+        "tuition": 7896,
+        "fees": 2208,
+        "roomAndBoard": 14244,
+        "totalCOA": 24348
+      },
+      "financialAid": {
+        "averageAidPackage": 10957,
+        "averageNeedBasedGrant": 9100,
+        "percentReceivingAid": 0.3571,
+        "percentNeedFullyMet": 0.1424
+      }
+    },
+    "2024-2025": {
+      "admissions": {
+        "enrolled": 6616,
+        "byGender": {
+          "men": {
+            "applied": 12588,
+            "admitted": 8894,
+            "enrolled": 2773
+          },
+          "women": {
+            "applied": 17952,
+            "admitted": 13802,
+            "enrolled": 3842
+          }
+        },
+        "applied": 30549,
+        "admitted": 22701,
+        "acceptanceRate": 0.7431,
+        "yield": 0.2914
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.31,
+          "composite": {
+            "p25": 1030,
+            "p50": 1130,
+            "p75": 1210
+          },
+          "readingWriting": {
+            "p25": 520,
+            "p50": 570,
+            "p75": 620
+          },
+          "math": {
+            "p25": 510,
+            "p50": 550,
+            "p75": 600
+          }
+        },
+        "act": {
+          "submissionRate": 0.73,
+          "composite": {
+            "p25": 21,
+            "p50": 24,
+            "p75": 28
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 28859,
+          "graduate": 4751,
+          "total": 33610
+        },
+        "byRace": {
+          "international": 363,
+          "hispanicLatino": 3415,
+          "blackAfricanAmerican": 1088,
+          "white": 21322,
+          "americanIndianAlaskaNative": 243,
+          "asian": 846,
+          "nativeHawaiianPacificIslander": 45,
+          "twoOrMoreRaces": 1400,
+          "unknown": 137
+        }
+      },
+      "costs": {
+        "tuition": 8092,
+        "fees": 2404,
+        "roomAndBoard": 14968,
+        "totalCOA": 25464
+      },
+      "financialAid": {
+        "averageAidPackage": 12484,
+        "averageNeedBasedGrant": 10478,
+        "percentReceivingAid": 0.3384,
+        "percentNeedFullyMet": 0.1179
+      }
+    },
+    "2025-2026": {
+      "admissions": {
+        "applied": 32928,
+        "admitted": 24326,
+        "enrolled": 6956,
+        "byGender": {
+          "men": {
+            "applied": 13408,
+            "admitted": 9502,
+            "enrolled": 2978
+          },
+          "women": {
+            "applied": 19511,
+            "admitted": 14818,
+            "enrolled": 3972
+          }
+        },
+        "acceptanceRate": 0.7388,
+        "yield": 0.2859
+      },
+      "testScores": {
+        "sat": {
+          "submissionRate": 0.312,
+          "composite": {
+            "p25": 1020,
+            "p50": 1110,
+            "p75": 1210
+          },
+          "readingWriting": {
+            "p25": 520,
+            "p50": 560,
+            "p75": 620
+          },
+          "math": {
+            "p25": 500,
+            "p50": 560,
+            "p75": 620
+          }
+        },
+        "act": {
+          "submissionRate": 0.722,
+          "composite": {
+            "p25": 21,
+            "p50": 24,
+            "p75": 28
+          }
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 29252,
+          "graduate": 4909,
+          "total": 34161
+        },
+        "byRace": {
+          "international": 362,
+          "hispanicLatino": 3665,
+          "blackAfricanAmerican": 1037,
+          "white": 21244,
+          "americanIndianAlaskaNative": 250,
+          "asian": 868,
+          "nativeHawaiianPacificIslander": 38,
+          "twoOrMoreRaces": 1563,
+          "unknown": 225
+        }
+      },
+      "costs": {
+        "tuition": 8336,
+        "fees": 2580,
+        "roomAndBoard": 15694,
+        "totalCOA": 26610
+      },
+      "financialAid": {
+        "averageAidPackage": 13147,
+        "averageNeedBasedGrant": 10245,
+        "percentReceivingAid": 0.3384,
+        "percentNeedFullyMet": 0.1363
+      }
+    }
+  }
+}

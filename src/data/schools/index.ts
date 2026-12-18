@@ -147,6 +147,8 @@ import arizonastateData from "./arizonastate.json";
 import universityofkentuckyData from "./universityofkentucky.json";
 import smithcollegeData from "./smithcollege.json";
 import lsuData from "./lsu.json";
+import tcuData from "./tcu.json";
+import universityofarkansasData from "./universityofarkansas.json";
 
 export interface SearchableSchool {
   name: string;
@@ -313,6 +315,8 @@ export const allSchools: SchoolData[] = [
   universityofkentuckyData as SchoolData,
   smithcollegeData as SchoolData,
   lsuData as SchoolData,
+  tcuData as SchoolData,
+  universityofarkansasData as SchoolData,
 ];
 
 export const SCHOOL_METADATA: Record<string, SchoolMetadata> = {
@@ -1262,6 +1266,18 @@ export const SCHOOL_METADATA: Record<string, SchoolMetadata> = {
     state: "LA",
     control: "public",
     color: "#461D7C",
+  },
+  tcu: {
+    aliases: ["TCU", "Texas Christian", "Horned Frogs"],
+    state: "TX",
+    control: "private",
+    color: "#4D1979",
+  },
+  universityofarkansas: {
+    aliases: ["UArk", "U of A", "Arkansas", "Razorbacks"],
+    state: "AR",
+    control: "public",
+    color: "#9D2235",
   },
 };
 
