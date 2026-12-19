@@ -39,10 +39,10 @@ const guideCards = [
 export default function ComparePage() {
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
-      <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-9 sm:py-12 px-4 text-center text-white">
+      <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-10 sm:py-14 px-4 text-center text-white">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-2xl sm:text-4xl font-bold mb-2">{title}</h1>
-          <p className="text-gray-300 text-sm sm:text-lg max-w-xl mx-auto mb-6 sm:mb-7">
+          <h1 className="text-2xl sm:text-4xl font-bold mb-2.5">{title}</h1>
+          <p className="text-gray-300 text-sm sm:text-lg max-w-xl mx-auto mb-6 sm:mb-8">
             Compare acceptance rates, SAT scores, costs, and financial aid.
           </p>
           <ComparePicker />

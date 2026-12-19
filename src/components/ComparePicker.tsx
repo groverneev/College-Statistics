@@ -120,7 +120,7 @@ function SchoolCombobox({
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1 text-left">
       <div
-        className={`flex items-center gap-2.5 rounded-xl border bg-white px-3.5 py-2 transition-all ${
+        className={`flex items-center gap-3 rounded-xl border bg-white px-3.5 sm:px-4 py-2.5 transition-all ${
           open
             ? "border-slate-400 ring-2 ring-slate-900/10"
             : "border-slate-200 hover:border-slate-300"
@@ -302,10 +302,10 @@ export default function ComparePicker({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-black/8 bg-white p-2.5 sm:p-3 shadow-lg flex flex-col sm:flex-row sm:items-center gap-2.5 text-slate-900"
+      className="rounded-2xl border border-black/8 bg-white p-3 sm:p-4 shadow-lg flex flex-col sm:flex-row sm:items-center gap-3 text-slate-900"
       style={{ backgroundColor: "#ffffff" }}
     >
-      <div className="relative flex flex-col sm:flex-row sm:items-center flex-1 min-w-0 gap-2 sm:gap-2.5">
+      <div className="flex flex-col sm:flex-row sm:items-center flex-1 min-w-0 gap-2 sm:gap-3">
         <SchoolCombobox
           label="First college"
           selectedSlug={a}
@@ -319,11 +319,11 @@ export default function ComparePicker({
           onClick={swap}
           title="Swap colleges"
           aria-label="Swap colleges"
-          className="self-center -my-4 sm:my-0 sm:-mx-4 relative z-10 flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-slate-300 hover:text-slate-900 cursor-pointer"
+          className="self-center flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
           style={{ backgroundColor: "#ffffff" }}
         >
           <svg
-            className="h-3.5 w-3.5 sm:rotate-90 transition-transform"
+            className="h-4 w-4 sm:rotate-90 transition-transform"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -350,7 +350,7 @@ export default function ComparePicker({
       <button
         type="submit"
         disabled={!targetPair}
-        className={`inline-flex min-h-11 sm:min-h-[3.25rem] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 sm:px-6 text-sm font-semibold transition-all cursor-pointer ${
+        className={`inline-flex min-h-12 sm:min-h-[3.5rem] shrink-0 items-center justify-center gap-1.5 rounded-xl px-6 text-sm font-semibold transition-all cursor-pointer ${
           unchanged
             ? "bg-slate-100 text-slate-600 hover:bg-slate-200"
             : "bg-[#0d0e10] text-white shadow-xs hover:bg-[#24262b]"
