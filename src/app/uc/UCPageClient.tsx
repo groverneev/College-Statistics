@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { CopyLink } from "@/components/Share";
+import { useDashboardQuery } from "@/components/useDashboardQuery";
+import { useMemo } from "react";
 import { formatNumber as fmtNum } from "@/utils/dataHelpers";
 import {
   type UCYearData,
@@ -17,12 +19,12 @@ interface Props {
 }
 
 function admitRate(d: UCDisciplineData): number | null {
-  if (!d.admits || !d.applicants) return null;
+  if (d.admits == null || !d.applicants) return null;
   return d.admits / d.applicants;
 }
 
 function yieldRate(d: UCDisciplineData): number | null {
-  if (!d.enrollees || !d.admits) return null;
+  if (d.enrollees == null || !d.admits) return null;
   return d.enrollees / d.admits;
 }
 
@@ -99,7 +101,15 @@ function KpiCard({
   );
 }
 
-type SortKey = "discipline" | "applicants" | "admits" | "enrollees" | "admitRate" | "yieldRate";
+const sortKeys = [
+  "discipline",
+  "applicants",
+  "admits",
+  "enrollees",
+  "admitRate",
+  "yieldRate",
+] as const;
+type SortKey = (typeof sortKeys)[number];
 
 function DisciplineTable({
   disciplines,
@@ -108,8 +118,9 @@ function DisciplineTable({
   disciplines: Partial<Record<UCDiscipline, UCDisciplineData>>;
   color: string;
 }) {
-  const [sortKey, setSortKey] = useState<SortKey>("applicants");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [params, update] = useDashboardQuery();
+  const sortKey = sortKeys.find((k) => k === params.get("sort")) ?? "applicants";
+  const sortDir = params.get("order") === "asc" ? "asc" : "desc";
 
   const rows = useMemo(() => {
     const entries = Object.entries(disciplines) as [UCDiscipline, UCDisciplineData][];
@@ -150,12 +161,7 @@ function DisciplineTable({
   }, [disciplines, sortKey, sortDir]);
 
   function toggleSort(key: SortKey) {
-    if (sortKey === key) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir("desc");
-    }
+    update({ sort: key, order: sortKey === key && sortDir === "desc" ? "asc" : "desc" });
   }
 
   const arrow = (key: SortKey) => (sortKey === key ? (sortDir === "desc" ? " ↓" : " ↑") : "");
@@ -172,8 +178,7 @@ function DisciplineTable({
             value={sortKey}
             onChange={(event) => {
               const nextSort = event.target.value as SortKey;
-              setSortKey(nextSort);
-              setSortDir(nextSort === "discipline" ? "asc" : "desc");
+              update({ sort: nextSort, order: nextSort === "discipline" ? "asc" : "desc" });
             }}
             className="min-w-0 w-full min-h-11 border border-gray-200 rounded-lg px-3 text-sm text-gray-700 bg-white"
           >
@@ -186,7 +191,7 @@ function DisciplineTable({
           </select>
           <button
             type="button"
-            onClick={() => setSortDir((direction) => (direction === "asc" ? "desc" : "asc"))}
+            onClick={() => toggleSort(sortKey)}
             className="min-h-11 min-w-11 rounded-lg border border-gray-200 bg-white text-gray-600"
             aria-label={`Sort ${sortDir === "asc" ? "descending" : "ascending"}`}
           >
@@ -365,19 +370,34 @@ function CampusPanel({
 }
 
 export default function UCPageClient({ dataByYear, availableYears }: Props) {
-  const [selectedYear, setSelectedYear] = useState(availableYears[0]);
-  const [mode, setMode] = useState<"explore" | "compare">("explore");
-
-  const [exploreCampus, setExploreCampus] = useState("UCB");
-  const [exploreDiscipline, setExploreDiscipline] = useState<UCDiscipline | "All">("All");
-
-  const [compareACode, setCompareACode] = useState("UCB");
-  const [compareADisc, setCompareADisc] = useState<UCDiscipline | "All">("All");
-  const [compareAYear, setCompareAYear] = useState(availableYears[0]);
-  const [compareBCode, setCompareBCode] = useState("UCLA");
-  const [compareBDisc, setCompareBDisc] = useState<UCDiscipline | "All">("All");
-  const [compareBYear, setCompareBYear] = useState(availableYears[0]);
-
+  const [params, update] = useDashboardQuery();
+  const mode = params.get("mode") === "compare" ? "compare" : "explore";
+  function selection(prefix: string, defaultCode: string) {
+    const year =
+      availableYears.find((y) => String(y) === params.get(`${prefix}year`)) ?? availableYears[0];
+    const campus =
+      UC_CAMPUS_ORDER.find(
+        (c) => c === params.get(`${prefix}campus`) && dataByYear[year].campuses[c],
+      ) ?? defaultCode;
+    const fields = Object.keys(dataByYear[year].campuses[campus].disciplines) as UCDiscipline[];
+    const discipline = fields.find((d) => d === params.get(`${prefix}field`)) ?? "All";
+    return { year, campus, discipline } as const;
+  }
+  const {
+    year: selectedYear,
+    campus: exploreCampus,
+    discipline: exploreDiscipline,
+  } = selection("", "UCB");
+  const {
+    year: compareAYear,
+    campus: compareACode,
+    discipline: compareADisc,
+  } = selection("a-", "UCB");
+  const {
+    year: compareBYear,
+    campus: compareBCode,
+    discipline: compareBDisc,
+  } = selection("b-", "UCLA");
   const yearData = dataByYear[selectedYear];
   const campusCodes = UC_CAMPUS_ORDER.filter((c) => yearData.campuses[c]);
 
@@ -408,7 +428,9 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
       <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-14 px-4 text-center text-white">
-        <h1 className="text-3xl md:text-4xl font-bold mb-3">UC Campus Explorer</h1>
+        <h1 className="text-3xl md:text-4xl font-bold mb-3">
+          UC Acceptance Rates by Campus and Discipline
+        </h1>
         <p className="text-gray-300 text-lg max-w-2xl mx-auto">
           Admissions data across all 9 UC campuses
         </p>
@@ -421,7 +443,7 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
               <button
                 type="button"
                 key={m}
-                onClick={() => setMode(m)}
+                onClick={() => update({ mode: m })}
                 className={`flex-1 sm:flex-none min-h-11 px-4 py-2 text-sm font-medium capitalize transition-colors ${
                   mode === m ? "bg-gray-800 text-white" : "bg-white text-gray-600 hover:bg-gray-50"
                 }`}
@@ -434,8 +456,9 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
           {availableYears.length > 1 && mode === "explore" && (
             <select
               className={selectClass}
+              aria-label="Year"
               value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              onChange={(e) => update({ year: e.target.value })}
             >
               {availableYears.map((y) => (
                 <option key={y} value={y}>
@@ -449,10 +472,10 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
             <>
               <select
                 className={selectClass}
+                aria-label="Campus"
                 value={exploreCampus}
                 onChange={(e) => {
-                  setExploreCampus(e.target.value);
-                  setExploreDiscipline("All");
+                  update({ campus: e.target.value, field: "" });
                 }}
               >
                 {campusCodes.map((c) => (
@@ -463,8 +486,9 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
               </select>
               <select
                 className={selectClass}
+                aria-label="Discipline"
                 value={exploreDiscipline}
-                onChange={(e) => setExploreDiscipline(e.target.value as UCDiscipline | "All")}
+                onChange={(e) => update({ field: e.target.value })}
               >
                 <option value="All">All Disciplines</option>
                 {allDisciplines.map((d) => (
@@ -475,6 +499,7 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
               </select>
             </>
           )}
+          <CopyLink />
         </div>
 
         {mode === "explore" && (
@@ -570,7 +595,12 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                       type="button"
                       key={`mobile-${code}`}
                       className={`w-full min-h-11 py-4 text-left ${isSel ? "bg-blue-50" : ""}`}
-                      onClick={() => setExploreCampus(code)}
+                      onClick={() => {
+                        const keepField =
+                          exploreDiscipline !== "All" &&
+                          Boolean(yearData.campuses[code]?.disciplines[exploreDiscipline]);
+                        update(keepField ? { campus: code } : { campus: code, field: "" });
+                      }}
                     >
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <span className="font-semibold leading-snug" style={{ color }}>
@@ -675,7 +705,12 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                           className={`border-b border-gray-100 transition-colors cursor-pointer ${
                             isSel ? "bg-blue-50" : "hover:bg-gray-50"
                           }`}
-                          onClick={() => setExploreCampus(code)}
+                          onClick={() => {
+                            const keepField =
+                              exploreDiscipline !== "All" &&
+                              Boolean(yearData.campuses[code]?.disciplines[exploreDiscipline]);
+                            update(keepField ? { campus: code } : { campus: code, field: "" });
+                          }}
                         >
                           <td className="py-2.5 pr-4">
                             <span className="font-semibold" style={{ color }}>
@@ -726,8 +761,9 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                 <div className="flex flex-col gap-2">
                   <select
                     className={selectClass}
+                    aria-label="First year"
                     value={compareAYear}
-                    onChange={(e) => setCompareAYear(Number(e.target.value))}
+                    onChange={(e) => update({ "a-year": e.target.value })}
                   >
                     {availableYears.map((y) => (
                       <option key={y} value={y}>
@@ -737,10 +773,10 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                   </select>
                   <select
                     className={selectClass}
+                    aria-label="First campus"
                     value={compareACode}
                     onChange={(e) => {
-                      setCompareACode(e.target.value);
-                      setCompareADisc("All");
+                      update({ "a-campus": e.target.value, "a-field": "" });
                     }}
                   >
                     {campusCodesA.map((c) => (
@@ -751,8 +787,9 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                   </select>
                   <select
                     className={selectClass}
+                    aria-label="First discipline"
                     value={compareADisc}
-                    onChange={(e) => setCompareADisc(e.target.value as UCDiscipline | "All")}
+                    onChange={(e) => update({ "a-field": e.target.value })}
                   >
                     <option value="All">All Disciplines (Overall)</option>
                     {discA.map((d) => (
@@ -770,8 +807,9 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                 <div className="flex flex-col gap-2">
                   <select
                     className={selectClass}
+                    aria-label="Second year"
                     value={compareBYear}
-                    onChange={(e) => setCompareBYear(Number(e.target.value))}
+                    onChange={(e) => update({ "b-year": e.target.value })}
                   >
                     {availableYears.map((y) => (
                       <option key={y} value={y}>
@@ -781,10 +819,10 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                   </select>
                   <select
                     className={selectClass}
+                    aria-label="Second campus"
                     value={compareBCode}
                     onChange={(e) => {
-                      setCompareBCode(e.target.value);
-                      setCompareBDisc("All");
+                      update({ "b-campus": e.target.value, "b-field": "" });
                     }}
                   >
                     {campusCodesB.map((c) => (
@@ -795,8 +833,9 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
                   </select>
                   <select
                     className={selectClass}
+                    aria-label="Second discipline"
                     value={compareBDisc}
-                    onChange={(e) => setCompareBDisc(e.target.value as UCDiscipline | "All")}
+                    onChange={(e) => update({ "b-field": e.target.value })}
                   >
                     <option value="All">All Disciplines (Overall)</option>
                     {discB.map((d) => (

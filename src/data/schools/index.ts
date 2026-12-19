@@ -1,5 +1,10 @@
 import type { SchoolData } from "@/lib/types";
-import { getLatestYear, getSchoolYearRange, getSortedYears } from "@/utils/dataHelpers";
+import {
+  getLatestYear,
+  getSchoolYearRange,
+  getSortedYears,
+  recentSatComposite,
+} from "@/utils/dataHelpers";
 
 import bostonCollegeData from "./bostoncollege.json";
 import bostonUniversityData from "./bostonuniversity.json";
@@ -1315,7 +1320,11 @@ function toSchoolCardData(school: SchoolData): SchoolCardData | null {
   const latest = latestYear ? school.years[latestYear] : null;
   const yearRange = getSchoolYearRange(school);
   if (!latest || !yearRange) return null;
-  const sat = latest.testScores.sat?.composite;
+  const satRange = recentSatComposite(school, { referenceYear: latestYear ?? undefined });
+  const satMedian = recentSatComposite(school, {
+    referenceYear: latestYear ?? undefined,
+    requireMedian: true,
+  });
 
   return {
     slug: school.slug,
@@ -1326,9 +1335,9 @@ function toSchoolCardData(school: SchoolData): SchoolCardData | null {
     acceptanceRate: latest.admissions.acceptanceRate ?? null,
     enrolled: latest.admissions.enrolled ?? null,
     yieldRate: latest.admissions.yield ?? null,
-    satP25: sat?.p25 ?? null,
-    satP50: sat?.p50 ?? null,
-    satP75: sat?.p75 ?? null,
+    satP25: satRange?.p25 ?? satMedian?.p25 ?? null,
+    satP50: satMedian?.p50 ?? null,
+    satP75: satRange?.p75 ?? satMedian?.p75 ?? null,
     totalCOA: latest.costs.totalCOA ?? null,
     state: SCHOOL_METADATA[school.slug]?.state ?? "",
     control: SCHOOL_METADATA[school.slug]?.control ?? "private",

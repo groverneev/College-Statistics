@@ -21,6 +21,11 @@ export function GET() {
 
 - [Home](${SITE_URL}/): Search and compare schools.
 - [All schools](${SITE_URL}/schools): Directory of every school on the site.
+- [Compare colleges](${SITE_URL}/compare): Side-by-side college statistics.
+- [Acceptance rates](${SITE_URL}/rankings/acceptance-rate): Colleges by selectivity.
+- [SAT scores](${SITE_URL}/rankings/sat): Median and middle 50% scores.
+- [Early decision](${SITE_URL}/early-decision): Early decision and overall acceptance rates.
+- [Ivy League](${SITE_URL}/ivy-league): Admissions statistics for all eight Ivy League colleges.
 - [Trends](${SITE_URL}/trends): Data stories on admissions and enrollment trends.
 - [University of California](${SITE_URL}/uc): UC system admissions data by campus.
 - [California State University](${SITE_URL}/csu): CSU system admissions data by campus.

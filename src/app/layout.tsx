@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { NotesProvider } from "@/components/NotesContext";
 import { SavedSchoolsProvider } from "@/components/SavedSchoolsContext";
 import { SessionProvider } from "@/components/SessionProvider";
+import { SearchParamsSync } from "@/components/useDashboardQuery";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -36,6 +38,9 @@ export default function RootLayout({
           <SavedSchoolsProvider>
             <NotesProvider>
               <Header />
+              <Suspense fallback={null}>
+                <SearchParamsSync />
+              </Suspense>
               <main className="flex-1 pt-16">{children}</main>
               <Footer />
             </NotesProvider>

@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { CopyLink } from "@/components/Share";
+import { useDashboardQuery } from "@/components/useDashboardQuery";
+import { useMemo } from "react";
 import {
   CSU_DISCIPLINE_FALL,
   CSU_EARLIEST_FALL,
@@ -55,8 +57,6 @@ const TABS = [
   { id: "matrix", label: "Major matrix" },
   { id: "pipeline", label: "California pipeline" },
 ] as const;
-
-type TabId = (typeof TABS)[number]["id"];
 
 const LATEST = String(CSU_LATEST_FALL);
 const EARLIEST = String(CSU_EARLIEST_FALL);
@@ -307,7 +307,9 @@ function LevelBar({ totals, level }: { totals: CSUCampusArea; level: CSULevel })
 }
 
 function CampusView() {
-  const [selected, setSelected] = useState(csuCampusesBySelectivity[0]);
+  const [query, update] = useDashboardQuery();
+  const selected =
+    csuCampusesBySelectivity.find((c) => c === query.get("campus")) ?? csuCampusesBySelectivity[0];
 
   const latest = csuData.campuses[selected][LATEST];
   const earliest = csuData.campuses[selected][EARLIEST];
@@ -350,7 +352,7 @@ function CampusView() {
             <button
               key={key}
               type="button"
-              onClick={() => setSelected(key)}
+              onClick={() => update({ campus: key })}
               aria-pressed={active}
               className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                 active
@@ -511,7 +513,8 @@ function HeatCell({ campus, area, level }: { campus: string; area: string; level
 }
 
 function MatrixView() {
-  const [level, setLevel] = useState<CSULevel>("F");
+  const [query, update] = useDashboardQuery();
+  const level = query.get("level") === "U" ? "U" : "F";
 
   const largest: BarRow[] = csuData.largest.slice(0, 16).map((p) => ({
     key: `${p.campus}|${p.major}`,
@@ -538,7 +541,7 @@ function MatrixView() {
             <button
               key={option}
               type="button"
-              onClick={() => setLevel(option)}
+              onClick={() => update({ level: option })}
               aria-pressed={level === option}
               className={`px-3.5 py-2 text-xs font-semibold transition-colors ${
                 level === option ? "text-white" : "text-gray-500 hover:text-gray-800"
@@ -660,7 +663,7 @@ function PipelineView() {
         ],
       },
     }));
-  }, [earliest.year, latest.year]);
+  }, []);
 
   const countyRows = (counties: typeof csuCountiesByRate): BarRow[] =>
     counties.map((c) => ({
@@ -764,7 +767,8 @@ function PipelineView() {
 }
 
 export default function CSUPageClient() {
-  const [tab, setTab] = useState<TabId>("system");
+  const [query, update] = useDashboardQuery();
+  const tab = TABS.find((t) => t.id === query.get("tab"))?.id ?? "system";
 
   const majorCount = useMemo(
     () => new Set(csuData.largest.concat(csuData.mostSelective).map((p) => p.major)).size,
@@ -778,14 +782,17 @@ export default function CSUPageClient() {
           <div className="mx-auto max-w-6xl px-4 pt-6">
             <div className="flex flex-wrap items-baseline gap-3">
               <span className="h-5 w-2 rounded-sm" style={{ backgroundColor: POPPY }} />
-              <h1 className="text-xl font-bold text-gray-900">CSU Explorer</h1>
+              <h1 className="text-xl font-bold text-gray-900">
+                CSU Acceptance Rates by Campus and Discipline
+              </h1>
+              <CopyLink />
               <p className="text-xs text-gray-400">
                 Fall {CSU_EARLIEST_FALL}–{CSU_LATEST_FALL} admissions ·{" "}
                 {csuCampusesBySelectivity.length} campuses · {csuAreasByVolume.length} discipline
                 areas
               </p>
             </div>
-            <nav
+            <div
               className="mt-3 flex gap-0.5 overflow-x-auto"
               role="tablist"
               aria-label="CSU dashboards"
@@ -798,7 +805,7 @@ export default function CSUPageClient() {
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setTab(item.id)}
+                    onClick={() => update({ tab: item.id })}
                     className={`whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                       active
                         ? "text-gray-900"
@@ -810,7 +817,7 @@ export default function CSUPageClient() {
                   </button>
                 );
               })}
-            </nav>
+            </div>
           </div>
         </div>
 

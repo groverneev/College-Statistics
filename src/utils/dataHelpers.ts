@@ -47,6 +47,54 @@ export function latestReported<T>(
   return null;
 }
 
+/**
+ * Latest reported SAT composite percentiles within `maxYearGap` years of `referenceYear`
+ * (defaulting to the school's newest year). Keeps schools that omitted composite SAT in the
+ * most recent CDS (e.g., section-only reporting) without reviving test-blind scores from years ago.
+ */
+export function recentSatComposite(
+  school: SchoolData,
+  options?: { referenceYear?: string; requireMedian?: boolean; maxYearGap?: number },
+): { year: string; p25: number | null; p50: number | null; p75: number | null } | null {
+  const referenceYear = options?.referenceYear ?? getLatestYear(school);
+  if (!referenceYear) return null;
+  const refStart = Number.parseInt(referenceYear.slice(0, 4), 10);
+  if (Number.isNaN(refStart)) return null;
+  const maxYearGap = options?.maxYearGap ?? 1;
+  const requireMedian = options?.requireMedian ?? false;
+
+  const years = getSortedYears(school).reverse();
+  for (const year of years) {
+    const start = Number.parseInt(year.slice(0, 4), 10);
+    if (Number.isNaN(start) || start > refStart || refStart - start > maxYearGap) continue;
+    const composite = school.years[year]?.testScores.sat?.composite;
+    if (!composite) continue;
+    if (requireMedian) {
+      if (typeof composite.p50 === "number" && Number.isFinite(composite.p50)) {
+        return {
+          year,
+          p25: composite.p25 ?? null,
+          p50: composite.p50,
+          p75: composite.p75 ?? null,
+        };
+      }
+    } else if (
+      typeof composite.p25 === "number" &&
+      Number.isFinite(composite.p25) &&
+      typeof composite.p75 === "number" &&
+      Number.isFinite(composite.p75)
+    ) {
+      return {
+        year,
+        p25: composite.p25,
+        p50: composite.p50 ?? null,
+        p75: composite.p75,
+      };
+    }
+  }
+  return null;
+}
+
 const numberFormat = new Intl.NumberFormat("en-US");
 const currencyFormat = new Intl.NumberFormat("en-US", {
   style: "currency",

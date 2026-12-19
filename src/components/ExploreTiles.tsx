@@ -1,3 +1,6 @@
+import { Links } from "./Discovery";
+import FeaturedPairs from "./FeaturedPairs";
+import { rankingLinks } from "@/lib/collegeLinks";
 import Link from "@/components/HoverLink";
 
 interface Tile {
@@ -44,6 +47,28 @@ const tiles: Tile[] = [
     ),
   },
   {
+    href: "/csu",
+    title: "CSU Campus Explorer",
+    description:
+      "Explore Cal State admissions by campus and field for first-year and transfer students.",
+    cta: "Explore CSU data",
+    visual: (
+      <svg viewBox="0 0 120 40" className="w-28 h-10" aria-hidden>
+        {[16, 30, 22, 38, 26, 33].map((height, i) => (
+          <rect
+            key={height}
+            x={i * 18}
+            y={40 - height}
+            width="12"
+            height={height}
+            rx="3"
+            fill={i % 2 ? "#CB4936" : "#FBA887"}
+          />
+        ))}
+      </svg>
+    ),
+  },
+  {
     href: "/trends",
     title: "Trends & Stories",
     description:
@@ -68,7 +93,7 @@ export default function ExploreTiles() {
   return (
     <div className="max-w-6xl mx-auto px-4 pt-16 pb-24">
       <h2 className="section-label mb-5">Explore</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {tiles.map((tile) => (
           <Link key={tile.href} href={tile.href} className="group">
             <div className="explore-card rounded-xl p-6 h-full flex flex-col">
@@ -91,6 +116,22 @@ export default function ExploreTiles() {
             </div>
           </Link>
         ))}
+      </div>
+      <div className="mt-10 grid gap-8 md:grid-cols-2">
+        <section>
+          <h2 className="section-label mb-4">Featured comparisons</h2>
+          <FeaturedPairs limit={4} />
+          <Link
+            className="inline-block mt-4 text-sm font-medium text-blue-700 hover:underline"
+            href="/compare"
+          >
+            Compare any two colleges →
+          </Link>
+        </section>
+        <section>
+          <h2 className="section-label mb-4">Rankings & admissions</h2>
+          <Links items={rankingLinks} />
+        </section>
       </div>
     </div>
   );

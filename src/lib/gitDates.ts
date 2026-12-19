@@ -46,3 +46,10 @@ export function lastCommitDates(directory: string, sharedPaths: string[]) {
   }
   return (path: string) => dates.get(path) ?? sharedDate;
 }
+
+/** Read the most recent commit date touching any of the given paths. */
+export function latestCommitDate(paths: string[]): Date | undefined {
+  if (!hasFullHistory || paths.length === 0) return undefined;
+  const iso = git(["--literal-pathspecs", "log", "-1", "--format=%cI", "--", ...paths]);
+  return iso ? new Date(iso) : undefined;
+}

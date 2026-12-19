@@ -22,6 +22,12 @@ const school: SchoolCardData = {
 const withFilters = (overrides: Partial<Filters>): Filters => ({ ...EMPTY_FILTERS, ...overrides });
 
 describe("matchesFilters", () => {
+  test("filters by reported median SAT with inclusive lower bounds", () => {
+    const high = withFilters({ sat: ["1500"] });
+    expect(matchesFilters(school, high)).toBe(false);
+    expect(matchesFilters({ ...school, satP50: 1500 }, high)).toBe(true);
+    expect(matchesFilters({ ...school, satP50: null }, high)).toBe(false);
+  });
   test("no filters matches everything", () => {
     expect(matchesFilters(school, EMPTY_FILTERS)).toBe(true);
   });

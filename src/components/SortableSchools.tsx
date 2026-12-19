@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDashboardQuery } from "./useDashboardQuery";
+import { CopyLink } from "./Share";
 import SchoolCard from "@/components/SchoolCard";
 import type { SchoolCardData } from "@/data/schools";
 
@@ -60,7 +62,7 @@ interface RangeOption {
 }
 
 interface FilterGroup {
-  key: "control" | "region" | "acceptance" | "size" | "cost";
+  key: "control" | "region" | "acceptance" | "size" | "cost" | "sat";
   label: string;
   options: RangeOption[];
 }
@@ -95,6 +97,16 @@ const FILTER_GROUPS: FilterGroup[] = [
     ],
   },
   {
+    key: "sat",
+    label: "Median SAT",
+    options: [
+      { value: "lt1200", label: "Under 1200", max: 1200 },
+      { value: "1200-1399", label: "1200–1399", min: 1200, max: 1400 },
+      { value: "1400-1499", label: "1400–1499", min: 1400, max: 1500 },
+      { value: "1500", label: "1500+", min: 1500 },
+    ],
+  },
+  {
     key: "size",
     label: "Class size",
     options: [
@@ -123,6 +135,7 @@ export const EMPTY_FILTERS: Filters = {
   control: [],
   region: [],
   acceptance: [],
+  sat: [],
   size: [],
   cost: [],
 };
@@ -174,6 +187,7 @@ function inRange(value: number | null, option: RangeOption): boolean {
 
 function groupValue(school: SchoolCardData, key: FilterKey): number | null {
   if (key === "acceptance") return school.acceptanceRate;
+  if (key === "sat") return school.satP50;
   if (key === "size") return school.enrolled;
   if (key === "cost") return school.totalCOA;
   return null;
@@ -194,8 +208,7 @@ export function matchesFilters(school: SchoolCardData, filters: Filters): boolea
   });
 }
 
-function readFiltersFromUrl(): Filters {
-  const params = new URLSearchParams(window.location.search);
+function readFiltersFromUrl(params: URLSearchParams): Filters {
   const filters: Filters = { ...EMPTY_FILTERS };
   for (const { key, options } of FILTER_GROUPS) {
     const allowed = new Set(options.map((option) => option.value));
@@ -204,20 +217,11 @@ function readFiltersFromUrl(): Filters {
   return filters;
 }
 
-function writeFiltersToUrl(filters: Filters) {
-  const params = new URLSearchParams(window.location.search);
-  for (const { key } of FILTER_GROUPS) {
-    if (filters[key].length > 0) params.set(key, filters[key].join(","));
-    else params.delete(key);
-  }
-  const query = params.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
-}
-
 export default function SortableSchools({ schools }: SortableSchoolsProps) {
-  const [sort, setSort] = useState<SortValue>("acceptance");
-  const [direction, setDirection] = useState<Direction>("asc");
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [params, update] = useDashboardQuery();
+  const sort = SORT_OPTIONS.find((o) => o.value === params.get("sort"))?.value ?? "acceptance";
+  const direction = params.get("order") === "desc" ? "desc" : "asc";
+  const filters = useMemo(() => readFiltersFromUrl(params), [params]);
   const [open, setOpen] = useState(false);
   const [openFilter, setOpenFilter] = useState<FilterKey | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -233,14 +237,8 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
     [schools, activeFilterCount, filters, sort, direction],
   );
 
-  useEffect(() => {
-    const initial = readFiltersFromUrl();
-    if (Object.values(initial).some((group) => group.length)) setFilters(initial);
-  }, []);
-
   function updateFilters(next: Filters) {
-    setFilters(next);
-    writeFiltersToUrl(next);
+    update(Object.fromEntries(FILTER_GROUPS.map(({ key }) => [key, next[key].join(",")])));
   }
 
   function toggleFilter(key: FilterKey, value: string) {
@@ -277,13 +275,16 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
 
   return (
     <>
-      <h2 className="text-2xl font-semibold text-gray-800 mb-4">
-        {activeFilterCount > 0
-          ? `${visible.length} of ${schools.length} schools`
-          : `All Schools (${schools.length})`}
-      </h2>
+      <div className="mb-4 flex flex-wrap justify-between items-center gap-3">
+        <h2 className="text-2xl font-semibold text-gray-800">
+          {activeFilterCount > 0
+            ? `${visible.length} of ${schools.length} schools`
+            : `All Schools (${schools.length})`}
+        </h2>
+        <CopyLink label="Copy results link" />
+      </div>
 
-      <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div className="mb-8 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center text-sm text-gray-600">
           <span className="col-span-2 sm:col-span-1 font-medium sm:mr-1">Filter</span>
           {FILTER_GROUPS.map((group, index) => (
@@ -345,8 +346,7 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
                       role="option"
                       aria-selected={selected}
                       onClick={() => {
-                        setSort(option.value);
-                        setDirection(option.defaultDir);
+                        update({ sort: option.value, order: option.defaultDir });
                         setOpen(false);
                       }}
                       className={`w-full min-h-11 text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-between ${
@@ -376,7 +376,7 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
 
           <button
             type="button"
-            onClick={() => setDirection((d) => (d === "asc" ? "desc" : "asc"))}
+            onClick={() => update({ order: direction === "asc" ? "desc" : "asc" })}
             title={`Reverse order (currently ${direction === "asc" ? "ascending" : "descending"})`}
             aria-label="Reverse sort order"
             className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 bg-white p-2 shadow-sm transition-colors hover:bg-gray-50 focus:border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400"

@@ -1,5 +1,7 @@
 "use client";
 
+import { CopyLink } from "@/components/Share";
+import { Links, type Destination } from "@/components/Discovery";
 import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import Link from "@/components/HoverLink";
 import { useSession } from "@/components/SessionProvider";
@@ -25,6 +27,7 @@ interface SchoolPageClientProps {
   summary: string[];
   changes: string[];
   similarSchools: SchoolCardData[];
+  related: Destination[];
 }
 
 type AdmissionsFactorRow = [label: string, importance: AdmissionsFactorImportance];
@@ -134,6 +137,7 @@ export default function SchoolPageClient({
   summary,
   changes,
   similarSchools,
+  related,
 }: SchoolPageClientProps) {
   const { data: session } = useSession();
   const { hasNote } = useNotes();
@@ -207,6 +211,7 @@ export default function SchoolPageClient({
     if (activeImportance !== columnImportance) return null;
     return (
       <span
+        role="img"
         aria-label={IMPORTANCE_LABELS[activeImportance]}
         style={{ color: schoolColor, opacity: 0.85, fontSize: "1.1rem", fontWeight: 600 }}
       >
@@ -242,6 +247,7 @@ export default function SchoolPageClient({
           Admissions Data Dashboard | Common Data Set {yearRange}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
+          <CopyLink variant="dark" />
           <SaveSchoolButton
             schoolSlug={schoolData.slug}
             schoolName={schoolData.name}
@@ -453,6 +459,12 @@ export default function SchoolPageClient({
           )}
         </div>
 
+        {related.length > 0 && (
+          <section className="card p-4 sm:p-6 mt-8" style={{ backgroundColor: "#ffffff" }}>
+            <h2 className="text-lg font-semibold text-gray-800 mb-3">Comparisons & Guides</h2>
+            <Links items={related} />
+          </section>
+        )}
         {similarSchools.length > 0 && (
           <section className="card p-4 sm:p-6 mt-8" style={{ backgroundColor: "#ffffff" }}>
             <h2 className="text-lg font-semibold text-gray-800 mb-1">

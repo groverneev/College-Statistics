@@ -9,6 +9,26 @@ export interface TrendMeta {
 
 export const trends: TrendMeta[] = [
   {
+    slug: "uc-computer-science-admissions",
+    title: "Why UC Irvine’s computer science acceptance rate rose with the same number of offers",
+    subtitle:
+      "First-year CS admission rates rose at all eight UC campuses reporting the field in 2024 and 2025.",
+    date: "2026-12-18",
+    tags: ["UC", "Computer Science", "Admissions"],
+    preview:
+      "Irvine made 1,874 offers two years in a row. A drop of 2,393 applications lifted its admit rate by 7.2 percentage points.",
+  },
+  {
+    slug: "acceptance-rate-declines",
+    title: "Which colleges saw the largest acceptance rate drops from 2016 to 2025?",
+    subtitle:
+      "Florida State, Auburn and Tennessee each saw declines of more than 33 percentage points.",
+    date: "2026-12-18",
+    tags: ["Selectivity", "Applications"],
+    preview:
+      "Florida State admitted thousands more students as its admit rate fell. Compare the changes at colleges with declining acceptance rates.",
+  },
+  {
     slug: "international-enrollment-exposure",
     title:
       "International Students Make Up More Than 10% of Undergraduates at Half of Leading Colleges",

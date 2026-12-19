@@ -17,11 +17,13 @@ export interface HeroSeries {
 
 interface HeroTrendChartProps {
   series: HeroSeries[];
+  comparison?: boolean;
 }
 
 const W = 880;
 const H = 380;
 const PAD = { top: 28, right: 128, bottom: 42, left: 52 };
+const COMPARISON_PAD_RIGHT = 176;
 
 function smoothPath(pts: { x: number; y: number }[]): string {
   if (pts.length < 2) return "";
@@ -40,9 +42,11 @@ function smoothPath(pts: { x: number; y: number }[]): string {
   return d;
 }
 
-export default function HeroTrendChart({ series }: HeroTrendChartProps) {
+export default function HeroTrendChart({ series, comparison = false }: HeroTrendChartProps) {
   const router = useRouter();
   const [active, setActive] = useState<string | null>(null);
+
+  const padRight = comparison ? COMPARISON_PAD_RIGHT : PAD.right;
 
   const chart = useMemo(() => {
     const allPoints = series.flatMap((s) => s.points);
@@ -52,9 +56,10 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
     const yMax = Math.ceil((maxRate * 100) / 10) / 10;
 
     const x = (year: number) =>
-      PAD.left + ((year - minYear) / (maxYear - minYear)) * (W - PAD.left - PAD.right);
+      PAD.left + ((year - minYear) / Math.max(maxYear - minYear, 1)) * (W - PAD.left - padRight);
     const y = (rate: number) => PAD.top + (1 - rate / yMax) * (H - PAD.top - PAD.bottom);
 
+    const labelX = W - padRight + 12;
     const lines = series.map((s) => {
       const pts = s.points.map((p) => ({ x: x(p.year), y: y(p.rate) }));
       const last = s.points[s.points.length - 1];
@@ -65,6 +70,7 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
         path: smoothPath(pts),
         end: { x: x(last.year), y: y(last.rate) },
         lastRate: last.rate,
+        labelX: comparison ? labelX : x(last.year) + 12,
       };
     });
 
@@ -89,7 +95,7 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
     for (let yr = minYear; yr <= maxYear; yr += 2) xTicks.push(yr);
 
     return { lines, labelY, yTicks, xTicks, x, y, minYear, maxYear };
-  }, [series]);
+  }, [series, comparison, padRight]);
 
   const isDimmed = (slug: string) => active !== null && active !== slug;
 
@@ -124,9 +130,11 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
           <span className="text-xs sm:text-sm font-medium" style={{ color: "#3a3d43" }}>
             Acceptance rate, {chart.minYear}–{chart.maxYear + 1}
           </span>
-          <span className="ml-auto hidden sm:block text-xs" style={{ color: "#62666d" }}>
-            Source: official Common Data Sets
-          </span>
+          {!comparison && (
+            <span className="ml-auto hidden sm:block text-xs" style={{ color: "#62666d" }}>
+              Source: official Common Data Sets
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 px-4 sm:px-5 pt-4">
@@ -224,7 +232,7 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
             <g key={r}>
               <line
                 x1={PAD.left}
-                x2={W - PAD.right}
+                x2={W - padRight}
                 y1={chart.y(r)}
                 y2={chart.y(r)}
                 stroke="rgba(0,0,0,0.06)"
@@ -242,7 +250,7 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
           ))}
           <line
             x1={PAD.left}
-            x2={W - PAD.right}
+            x2={W - padRight}
             y1={chart.y(0)}
             y2={chart.y(0)}
             stroke="rgba(0,0,0,0.14)"
@@ -284,14 +292,25 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
               />
               <g className="hero-fade" style={{ animationDelay: `${1.7 + i * 0.18}s` }}>
                 <circle cx={line.end.x} cy={line.end.y} r={4} fill={line.color} />
+                {comparison && line.labelX - line.end.x > 16 && (
+                  <line
+                    x1={line.end.x + 6}
+                    y1={line.end.y}
+                    x2={line.labelX - 6}
+                    y2={chart.labelY[line.slug]}
+                    stroke={line.color}
+                    strokeOpacity={0.35}
+                    strokeDasharray="3 3"
+                  />
+                )}
                 <text
-                  x={line.end.x + 12}
+                  x={line.labelX}
                   y={chart.labelY[line.slug] + 4}
                   fontSize="12"
                   fontWeight="600"
                   fill={line.color}
                 >
-                  {line.name}
+                  {comparison && line.name.length > 18 ? `${line.name.slice(0, 17)}…` : line.name}
                   <tspan fill="#8a8f98" fontWeight="400">
                     {" "}
                     {(line.lastRate * 100).toFixed(1)}%
@@ -321,9 +340,9 @@ export default function HeroTrendChart({ series }: HeroTrendChartProps) {
               />
               <circle cx={line.end.x} cy={line.end.y} r={10} fill="transparent" />
               <rect
-                x={line.end.x + 8}
+                x={line.labelX - 4}
                 y={chart.labelY[line.slug] - 10}
-                width={PAD.right - 12}
+                width={padRight - 12}
                 height={19}
                 fill="transparent"
               />
