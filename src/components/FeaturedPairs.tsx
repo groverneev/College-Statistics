@@ -1,17 +1,119 @@
+import Link from "@/components/HoverLink";
 import { schoolCardMap } from "@/data/schools";
-import { featuredPairs, shortName } from "@/lib/collegeLinks";
+import { featuredPairs, resolvePairColors, shortName } from "@/lib/collegeLinks";
+import { formatNumber, formatPercent } from "@/utils/dataHelpers";
 import { Links } from "./Discovery";
 
-export default function FeaturedPairs({ limit = featuredPairs.length }: { limit?: number }) {
+export default function FeaturedPairs({
+  limit = featuredPairs.length,
+  variant = "chips",
+  pairs = featuredPairs,
+}: {
+  limit?: number;
+  variant?: "chips" | "cards";
+  pairs?: string[];
+}) {
+  const list = pairs.slice(0, limit);
+
+  if (variant === "chips") {
+    return (
+      <Links
+        items={list.map((pair) => ({
+          href: `/compare/${pair}`,
+          label: pair
+            .split("-vs-")
+            .map((slug) => shortName(schoolCardMap[slug]))
+            .join(" vs. "),
+        }))}
+      />
+    );
+  }
+
   return (
-    <Links
-      items={featuredPairs.slice(0, limit).map((pair) => ({
-        href: `/compare/${pair}`,
-        label: pair
-          .split("-vs-")
-          .map((slug) => shortName(schoolCardMap[slug]))
-          .join(" vs. "),
-      }))}
-    />
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {list.map((pair) => {
+        const [slugA, slugB] = pair.split("-vs-");
+        const a = schoolCardMap[slugA];
+        const b = schoolCardMap[slugB];
+        if (!a || !b) return null;
+        const [colorA, colorB] = resolvePairColors(a.color, b.color);
+        const bothHaveSat =
+          a.satP25 != null && a.satP75 != null && b.satP25 != null && b.satP75 != null;
+
+        return (
+          <Link key={pair} href={`/compare/${pair}`} className="group block">
+            <article className="explore-card h-full overflow-hidden rounded-xl flex flex-col">
+              <div className="grid grid-cols-2 h-1.5" aria-hidden>
+                <span style={{ backgroundColor: colorA }} />
+                <span style={{ backgroundColor: colorB }} />
+              </div>
+
+              <div className="p-5 flex-1 flex flex-col">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: colorA }}
+                        aria-hidden
+                      />
+                      <h3 className="truncate text-base font-semibold text-gray-900">
+                        {shortName(a)}
+                      </h3>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    vs
+                  </span>
+                  <div className="min-w-0 flex-1 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <h3 className="truncate text-base font-semibold text-gray-900">
+                        {shortName(b)}
+                      </h3>
+                      <span
+                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: colorB }}
+                        aria-hidden
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <dl className="space-y-2 text-sm tabular-nums flex-1">
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                    <dd className="font-bold text-gray-900">{formatPercent(a.acceptanceRate)}</dd>
+                    <dt className="text-[11px] uppercase tracking-wider text-slate-400">Admit</dt>
+                    <dd className="text-right font-bold text-gray-900">
+                      {formatPercent(b.acceptanceRate)}
+                    </dd>
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                    <dd className="font-medium text-gray-600">
+                      {bothHaveSat ? `${a.satP25}–${a.satP75}` : formatNumber(a.enrolled)}
+                    </dd>
+                    <dt className="text-[11px] uppercase tracking-wider text-slate-400">
+                      {bothHaveSat ? "SAT" : "Class"}
+                    </dt>
+                    <dd className="text-right font-medium text-gray-600">
+                      {bothHaveSat ? `${b.satP25}–${b.satP75}` : formatNumber(b.enrolled)}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-medium text-slate-600 group-hover:text-slate-900">
+                  <span>View full comparison</span>
+                  <span
+                    aria-hidden
+                    className="inline-block transition-transform group-hover:translate-x-0.5"
+                  >
+                    &rarr;
+                  </span>
+                </div>
+              </div>
+            </article>
+          </Link>
+        );
+      })}
+    </div>
   );
 }

@@ -124,3 +124,42 @@ export const rankingLinks = [
   { href: "/early-decision", label: "Early decision rates" },
   { href: "/ivy-league", label: "Ivy League admissions" },
 ];
+
+function parseHex(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const n = Number.parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function colorDistance(a: [number, number, number], b: [number, number, number]) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function luminance([r, g, b]: [number, number, number]) {
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+/**
+ * Use each school's brand color when both read clearly on white and differ visually;
+ * fall back to a high-contrast accent for the second school when two colors collide
+ * (e.g., two crimson or two navy schools).
+ */
+export function resolvePairColors(colorA: string, colorB: string): [string, string] {
+  const fallbackA = "#1d4ed8";
+  const fallbackB = "#d97706";
+  const altB = "#0f766e";
+
+  const rgbA = parseHex(colorA);
+  const rgbB = parseHex(colorB);
+  const safeA = rgbA && luminance(rgbA) < 0.72 ? colorA : fallbackA;
+  const safeRgbA = parseHex(safeA)!;
+
+  if (rgbB && luminance(rgbB) < 0.72 && colorDistance(safeRgbA, rgbB) >= 135) {
+    return [safeA, colorB];
+  }
+
+  const fbRgbB = parseHex(fallbackB)!;
+  const safeB = colorDistance(safeRgbA, fbRgbB) >= 135 ? fallbackB : altB;
+  return [safeA, safeB];
+}
