@@ -43,7 +43,7 @@ export default function FeaturedPairs({
         return (
           <Link key={pair} href={`/compare/${pair}`} className="group block">
             <article className="explore-card h-full overflow-hidden rounded-xl flex flex-col">
-              <div className="grid grid-cols-2 h-1.5" aria-hidden>
+              <div className="grid grid-cols-2 h-1" aria-hidden>
                 <span style={{ backgroundColor: colorA }} />
                 <span style={{ backgroundColor: colorB }} />
               </div>

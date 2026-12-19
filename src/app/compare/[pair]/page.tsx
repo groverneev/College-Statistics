@@ -283,13 +283,13 @@ export default async function PairPage({ params }: Props) {
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
       <div className="bg-gradient-to-r from-gray-800 to-gray-900 text-white">
-        <div className="grid grid-cols-2 h-1.5" aria-hidden>
+        <div className="grid grid-cols-2 h-1" aria-hidden>
           <span style={{ backgroundColor: colorA }} />
           <span style={{ backgroundColor: colorB }} />
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 pt-5 pb-12">
-          <div className="flex items-center justify-between gap-3 mb-6">
+        <div className="max-w-6xl mx-auto px-4 pt-3 pb-9 sm:pt-5 sm:pb-12">
+          <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
             <Link
               href="/compare"
               className="inline-flex min-h-11 items-center text-white/80 hover:text-white text-sm transition-colors"
@@ -342,13 +342,13 @@ export default async function PairPage({ params }: Props) {
               </Link>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-balance">{title}</h1>
-            <p className="mt-3 text-gray-300 text-base sm:text-lg leading-relaxed">{intro}</p>
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-balance">{title}</h1>
+            <p className="mt-2 sm:mt-3 text-gray-300 text-sm sm:text-lg leading-relaxed">{intro}</p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 -mt-5 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 -mt-5 space-y-5 sm:space-y-6">
         <ComparePicker
           key={canonical}
           left={left.slug}
@@ -356,22 +356,22 @@ export default async function PairPage({ params }: Props) {
           currentPair={canonical}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {kpiCards.map((card) => (
             <div
               key={card.label}
-              className="card p-4 sm:p-5 border border-gray-200 flex flex-col justify-between"
+              className="card p-3.5 sm:p-5 border border-gray-200 flex flex-col justify-between"
               style={{ backgroundColor: "#ffffff" }}
             >
-              <div className="flex items-baseline justify-between gap-2 mb-3">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-500">
+              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2 mb-2.5 sm:mb-3">
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-500">
                   {card.label}
                 </span>
-                <span className="text-[11px] text-gray-400">{card.subtext}</span>
+                <span className="text-[10px] sm:text-[11px] text-gray-400">{card.subtext}</span>
               </div>
-              <div className="space-y-2.5 tabular-nums">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="flex items-center gap-2 min-w-0 text-xs font-medium text-gray-600">
+              <div className="space-y-2 tabular-nums">
+                <div className="flex items-baseline justify-between gap-1.5">
+                  <span className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs font-medium text-gray-600">
                     <span
                       className="h-2 w-2 rounded-full shrink-0"
                       style={{ backgroundColor: colorA }}
@@ -379,10 +379,12 @@ export default async function PairPage({ params }: Props) {
                     />
                     <span className="truncate">{leftShort}</span>
                   </span>
-                  <span className="text-lg font-bold text-gray-900 shrink-0">{card.left}</span>
+                  <span className="text-sm sm:text-lg font-bold text-gray-900 shrink-0">
+                    {card.left}
+                  </span>
                 </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="flex items-center gap-2 min-w-0 text-xs font-medium text-gray-600">
+                <div className="flex items-baseline justify-between gap-1.5">
+                  <span className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs font-medium text-gray-600">
                     <span
                       className="h-2 w-2 rounded-full shrink-0"
                       style={{ backgroundColor: colorB }}
@@ -390,7 +392,9 @@ export default async function PairPage({ params }: Props) {
                     />
                     <span className="truncate">{rightShort}</span>
                   </span>
-                  <span className="text-lg font-bold text-gray-900 shrink-0">{card.right}</span>
+                  <span className="text-sm sm:text-lg font-bold text-gray-900 shrink-0">
+                    {card.right}
+                  </span>
                 </div>
               </div>
             </div>
@@ -427,7 +431,8 @@ export default async function PairPage({ params }: Props) {
                         style={{ backgroundColor: colorA }}
                         aria-hidden
                       />
-                      <span>{left.name}</span>
+                      <span className="sm:hidden">{leftShort}</span>
+                      <span className="hidden sm:inline">{left.name}</span>
                     </Link>
                   </th>
                   <th scope="col" className="text-right w-[30%]">
@@ -441,7 +446,8 @@ export default async function PairPage({ params }: Props) {
                         style={{ backgroundColor: colorB }}
                         aria-hidden
                       />
-                      <span>{right.name}</span>
+                      <span className="sm:hidden">{rightShort}</span>
+                      <span className="hidden sm:inline">{right.name}</span>
                     </Link>
                   </th>
                 </tr>

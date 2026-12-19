@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { schoolCards } from "@/data/school-index.generated";
-import { pairSlug, shortName } from "@/lib/collegeLinks";
+import { pairSlug, resolvePairColors, shortName } from "@/lib/collegeLinks";
 import { loadSearchIndex, useSearchIndex } from "@/lib/searchIndex";
 import { formatPercent } from "@/utils/dataHelpers";
 
@@ -14,10 +14,17 @@ interface SchoolComboboxProps {
   label: string;
   selectedSlug: string;
   otherSlug: string;
+  accentColor: string;
   onSelect: (slug: string) => void;
 }
 
-function SchoolCombobox({ label, selectedSlug, otherSlug, onSelect }: SchoolComboboxProps) {
+function SchoolCombobox({
+  label,
+  selectedSlug,
+  otherSlug,
+  accentColor,
+  onSelect,
+}: SchoolComboboxProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [highlighted, setHighlighted] = useState(0);
@@ -113,19 +120,19 @@ function SchoolCombobox({ label, selectedSlug, otherSlug, onSelect }: SchoolComb
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1 text-left">
       <div
-        className={`flex items-center gap-2.5 rounded-xl border bg-white px-3.5 min-h-12 transition-all ${
+        className={`flex items-center gap-2.5 rounded-xl border bg-white px-3.5 py-2 transition-all ${
           open
             ? "border-slate-400 ring-2 ring-slate-900/10"
             : "border-slate-200 hover:border-slate-300"
         }`}
       >
         <span
-          className="h-3 w-3 shrink-0 rounded-full ring-2 ring-black/5"
-          style={{ backgroundColor: selected.color }}
+          className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-black/5"
+          style={{ backgroundColor: accentColor }}
           aria-hidden
         />
-        <div className="min-w-0 flex-1 py-1.5">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 leading-none mb-0.5">
+        <div className="min-w-0 flex-1">
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 leading-tight">
             {label}
           </span>
           <input
@@ -149,7 +156,7 @@ function SchoolCombobox({ label, selectedSlug, otherSlug, onSelect }: SchoolComb
               setOpen(true);
             }}
             onKeyDown={handleKeyDown}
-            className="w-full truncate bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+            className="w-full truncate bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none leading-snug"
           />
         </div>
         <button
@@ -182,7 +189,7 @@ function SchoolCombobox({ label, selectedSlug, otherSlug, onSelect }: SchoolComb
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
           {matches.length === 0 ? (
             <div className="px-4 py-6 text-center text-sm text-slate-500">
               No colleges match &ldquo;{query}&rdquo;
@@ -190,7 +197,7 @@ function SchoolCombobox({ label, selectedSlug, otherSlug, onSelect }: SchoolComb
           ) : (
             <ul
               ref={listRef}
-              className="max-h-72 overflow-y-auto overscroll-contain py-1.5"
+              className="max-h-64 overflow-y-auto overscroll-contain py-1"
               aria-label={label}
             >
               {matches.map((school, index) => {
@@ -255,6 +262,10 @@ export default function ComparePicker({
   const [a, setA] = useState(left);
   const [b, setB] = useState(right);
 
+  const cardA = cardBySlug[a] ?? sortedCards[0];
+  const cardB = cardBySlug[b] ?? sortedCards[1];
+  const [colorA, colorB] = resolvePairColors(cardA.color, cardB.color);
+
   const targetPair = a !== b ? pairSlug(a, b) : null;
   const unchanged = Boolean(currentPair && targetPair === currentPair);
 
@@ -291,47 +302,58 @@ export default function ComparePicker({
   return (
     <form
       onSubmit={handleSubmit}
-      className="card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 text-slate-900"
+      className="rounded-2xl border border-black/8 bg-white p-2.5 sm:p-3 shadow-lg flex flex-col sm:flex-row sm:items-center gap-2.5 text-slate-900"
       style={{ backgroundColor: "#ffffff" }}
     >
-      <SchoolCombobox
-        label="First college"
-        selectedSlug={a}
-        otherSlug={b}
-        onSelect={handleSelectA}
-      />
+      <div className="relative flex flex-col sm:flex-row sm:items-center flex-1 min-w-0 gap-2 sm:gap-2.5">
+        <SchoolCombobox
+          label="First college"
+          selectedSlug={a}
+          otherSlug={b}
+          accentColor={colorA}
+          onSelect={handleSelectA}
+        />
 
-      <button
-        type="button"
-        onClick={swap}
-        title="Swap colleges"
-        aria-label="Swap colleges"
-        className="self-center flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-      >
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
-          />
-        </svg>
-      </button>
+        <button
+          type="button"
+          onClick={swap}
+          title="Swap colleges"
+          aria-label="Swap colleges"
+          className="self-center -my-4 sm:my-0 sm:-mx-4 relative z-10 flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-slate-300 hover:text-slate-900 cursor-pointer"
+          style={{ backgroundColor: "#ffffff" }}
+        >
+          <svg
+            className="h-3.5 w-3.5 sm:rotate-90 transition-transform"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+            />
+          </svg>
+        </button>
 
-      <SchoolCombobox
-        label="Second college"
-        selectedSlug={b}
-        otherSlug={a}
-        onSelect={handleSelectB}
-      />
+        <SchoolCombobox
+          label="Second college"
+          selectedSlug={b}
+          otherSlug={a}
+          accentColor={colorB}
+          onSelect={handleSelectB}
+        />
+      </div>
 
       <button
         type="submit"
         disabled={!targetPair}
-        className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl px-6 text-sm font-semibold transition-all cursor-pointer ${
+        className={`inline-flex min-h-11 sm:min-h-[3.25rem] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 sm:px-6 text-sm font-semibold transition-all cursor-pointer ${
           unchanged
             ? "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            : "bg-[#0d0e10] text-white shadow-sm hover:bg-[#24262b]"
+            : "bg-[#0d0e10] text-white shadow-xs hover:bg-[#24262b]"
         }`}
       >
         <span>{unchanged ? "Comparing" : "Compare"}</span>

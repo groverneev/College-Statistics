@@ -4,12 +4,12 @@ import FeaturedPairs from "@/components/FeaturedPairs";
 import { pageMetadata } from "@/lib/seo";
 
 const title = "Compare Colleges Side by Side";
-const intro =
+const description =
   "Choose any two schools to compare acceptance rates over time, SAT scores, class sizes, costs, and financial aid.";
 
 export const metadata = pageMetadata({
   title: `${title} – College Statistics`,
-  description: intro,
+  description,
   path: "/compare",
 });
 
@@ -39,47 +39,33 @@ const guideCards = [
 export default function ComparePage() {
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
-      <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-14 px-4 text-center text-white">
+      <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-9 sm:py-12 px-4 text-center text-white">
         <div className="max-w-4xl mx-auto">
-          <Link
-            href="/schools"
-            className="inline-flex min-h-11 items-center text-white/80 hover:text-white text-sm mb-3 transition-colors"
-          >
-            <svg
-              className="w-4 h-4 mr-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Back to Schools
-          </Link>
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">{title}</h1>
-          <p className="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto mb-8">{intro}</p>
+          <h1 className="text-2xl sm:text-4xl font-bold mb-2">{title}</h1>
+          <p className="text-gray-300 text-sm sm:text-lg max-w-xl mx-auto mb-6 sm:mb-7">
+            Compare acceptance rates, SAT scores, costs, and financial aid.
+          </p>
           <ComparePicker />
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-12 space-y-14">
+      <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12 space-y-10 sm:space-y-14">
         <section>
-          <div className="mb-5">
-            <p className="section-label mb-1.5">Featured Matchups</p>
-            <h2 className="text-2xl font-semibold text-gray-800">Popular College Comparisons</h2>
+          <div className="mb-4 sm:mb-5">
+            <p className="section-label mb-1">Featured Matchups</p>
+            <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
+              Popular College Comparisons
+            </h2>
           </div>
           <FeaturedPairs variant="cards" />
         </section>
 
         <section>
-          <div className="mb-5">
-            <p className="section-label mb-1.5">Rankings &amp; Admissions</p>
-            <h2 className="text-2xl font-semibold text-gray-800">More Ways to Compare</h2>
+          <div className="mb-4 sm:mb-5">
+            <p className="section-label mb-1">Rankings &amp; Admissions</p>
+            <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
+              More Ways to Compare
+            </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {guideCards.map((card) => (
