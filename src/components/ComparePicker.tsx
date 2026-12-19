@@ -120,72 +120,79 @@ function SchoolCombobox({
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1 text-left">
       <div
-        className={`flex items-center gap-3 rounded-xl border bg-white px-3.5 sm:px-4 py-2.5 transition-all ${
+        className={`overflow-hidden rounded-xl border border-t-0 bg-white transition-all ${
           open
             ? "border-slate-400 ring-2 ring-slate-900/10"
             : "border-slate-200 hover:border-slate-300"
         }`}
       >
-        <span
-          className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-black/5"
+        <div
+          className="h-1 w-full transition-colors"
           style={{ backgroundColor: accentColor }}
           aria-hidden
         />
-        <div className="min-w-0 flex-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 leading-tight">
-            {label}
-          </span>
-          <input
-            ref={inputRef}
-            type="text"
-            role="combobox"
-            aria-label={label}
-            aria-expanded={open}
-            aria-autocomplete="list"
-            value={open ? query : selected.name}
-            placeholder={`Search ${label.toLowerCase()}…`}
-            onPointerEnter={() => loadSearchIndex().catch(() => {})}
-            onFocus={() => {
-              setOpen(true);
-              setQuery("");
-              setHighlighted(0);
+        <div className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2.5">
+          <div className="min-w-0 flex-1">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 leading-tight">
+              {label}
+            </span>
+            <input
+              ref={inputRef}
+              type="text"
+              role="combobox"
+              aria-label={label}
+              aria-expanded={open}
+              aria-autocomplete="list"
+              value={open ? query : selected.name}
+              placeholder={`Search ${label.toLowerCase()}…`}
+              onPointerEnter={() => loadSearchIndex().catch(() => {})}
+              onFocus={() => {
+                setOpen(true);
+                setQuery("");
+                setHighlighted(0);
+              }}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setHighlighted(0);
+                setOpen(true);
+              }}
+              onKeyDown={handleKeyDown}
+              className="w-full truncate bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none leading-snug"
+            />
+          </div>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={open ? `Close ${label} list` : `Open ${label} list`}
+            onClick={() => {
+              if (open) {
+                setOpen(false);
+                setQuery("");
+              } else {
+                setOpen(true);
+                setQuery("");
+                setHighlighted(0);
+                inputRef.current?.focus();
+              }
             }}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setHighlighted(0);
-              setOpen(true);
-            }}
-            onKeyDown={handleKeyDown}
-            className="w-full truncate bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none leading-snug"
-          />
-        </div>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={open ? `Close ${label} list` : `Open ${label} list`}
-          onClick={() => {
-            if (open) {
-              setOpen(false);
-              setQuery("");
-            } else {
-              setOpen(true);
-              setQuery("");
-              setHighlighted(0);
-              inputRef.current?.focus();
-            }
-          }}
-          className="shrink-0 p-1 text-slate-400 hover:text-slate-600"
-        >
-          <svg
-            className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden
+            className="shrink-0 p-1 text-slate-400 hover:text-slate-600"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
+            <svg
+              className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {open && (
