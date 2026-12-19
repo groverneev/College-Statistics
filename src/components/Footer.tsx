@@ -2,6 +2,7 @@ import Link from "@/components/HoverLink";
 
 export default function Footer() {
   const quickLinks = [
+    { href: "/compare", label: "Compare" },
     { href: "/about", label: "About" },
     { href: "/how-it-works", label: "How it Works" },
     { href: "/contact", label: "Contact" },
