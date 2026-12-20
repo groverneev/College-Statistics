@@ -61,6 +61,7 @@ export default function Header() {
 
   const navLinks = [
     { href: "/schools", label: "Browse" },
+    { href: "/compare", label: "Compare" },
     { href: "/my-schools", label: "My Schools" },
     { href: "/trends", label: "Trends" },
     { href: "/uc", label: "UC Explorer" },
@@ -75,7 +76,7 @@ export default function Header() {
     <>
       {mobileMenuOpen && (
         <div
-          className="md:hidden fixed inset-0 z-40"
+          className="lg:hidden fixed inset-0 z-40"
           aria-hidden="true"
           onClick={() => setMobileMenuOpen(false)}
           onTouchMove={() => setMobileMenuOpen(false)}
@@ -103,8 +104,8 @@ export default function Header() {
               </span>
             </Link>
 
-            <div className="ml-auto flex items-center gap-2 md:gap-6">
-              <nav className="hidden md:flex items-center space-x-6">
+            <div className="ml-auto flex items-center gap-2 lg:gap-6">
+              <nav className="hidden lg:flex items-center space-x-6">
                 {navLinks.map((link) => {
                   const className = desktopLinkClass;
                   if (link.href === "/my-schools" && !signedIn) {
@@ -127,7 +128,7 @@ export default function Header() {
                 })}
               </nav>
               <HeaderSearch />
-              <div className="hidden md:flex items-center">
+              <div className="hidden lg:flex items-center">
                 {session ? (
                   <div className="relative" ref={userMenuRef}>
                     <button
@@ -184,7 +185,7 @@ export default function Header() {
 
               <button
                 type="button"
-                className={`md:hidden min-h-11 min-w-11 p-2 rounded-md ${
+                className={`lg:hidden min-h-11 min-w-11 p-2 rounded-md ${
                   isHome
                     ? "header-dark-link"
                     : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
@@ -220,7 +221,7 @@ export default function Header() {
           {mobileMenuOpen && (
             <div
               id="mobile-navigation"
-              className={`md:hidden border-t py-4 ${
+              className={`lg:hidden border-t py-4 ${
                 isHome ? "header-dark-border" : "border-gray-100 bg-white"
               }`}
               style={isHome ? { backgroundColor: "#f7f8fa" } : undefined}
