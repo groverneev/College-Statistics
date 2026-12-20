@@ -87,15 +87,40 @@ const tiles: Tile[] = [
       </svg>
     ),
   },
+  {
+    href: "/compare",
+    title: "Compare Colleges",
+    description:
+      "Put any two schools side by side: admit rates, test scores, class size, and cost.",
+    cta: "Compare colleges",
+    visual: (
+      <svg viewBox="0 0 120 40" className="w-28 h-10" aria-hidden>
+        {[
+          [40, 30],
+          [26, 38],
+          [34, 22],
+        ].map(([left, right], i) => (
+          <g key={`${left}-${right}`}>
+            <rect x={58 - left} y={4 + i * 12} width={left} height="7" rx="3.5" fill="#14A38B" />
+            <rect x="62" y={4 + i * 12} width={right} height="7" rx="3.5" fill="#F59E0B" />
+          </g>
+        ))}
+      </svg>
+    ),
+  },
 ];
 
 export default function ExploreTiles() {
   return (
     <div className="max-w-6xl mx-auto px-4 pt-16 pb-24">
       <h2 className="section-label mb-5">Explore</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {tiles.map((tile) => (
-          <Link key={tile.href} href={tile.href} className="group">
+          <Link
+            key={tile.href}
+            href={tile.href}
+            className="group last:sm:col-span-2 last:lg:col-span-1"
+          >
             <div className="explore-card rounded-xl p-6 h-full flex flex-col">
               <div className="mb-5">{tile.visual}</div>
               <h3 className="text-lg font-semibold mb-1.5" style={{ color: "#0d0e10" }}>
@@ -121,12 +146,6 @@ export default function ExploreTiles() {
         <section>
           <h2 className="section-label mb-4">Featured comparisons</h2>
           <FeaturedPairs limit={4} />
-          <Link
-            className="inline-block mt-4 text-sm font-medium text-blue-700 hover:underline"
-            href="/compare"
-          >
-            Compare any two colleges →
-          </Link>
         </section>
         <section>
           <h2 className="section-label mb-4">Rankings & admissions</h2>
