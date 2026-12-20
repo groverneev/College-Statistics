@@ -1,5 +1,4 @@
 import { Links } from "./Discovery";
-import FeaturedPairs from "./FeaturedPairs";
 import { rankingLinks } from "@/lib/collegeLinks";
 import Link from "@/components/HoverLink";
 
@@ -142,16 +141,10 @@ export default function ExploreTiles() {
           </Link>
         ))}
       </div>
-      <div className="mt-10 grid gap-8 md:grid-cols-2">
-        <section>
-          <h2 className="section-label mb-4">Featured comparisons</h2>
-          <FeaturedPairs limit={4} />
-        </section>
-        <section>
-          <h2 className="section-label mb-4">Rankings & admissions</h2>
-          <Links items={rankingLinks} />
-        </section>
-      </div>
+      <section className="mt-10">
+        <h2 className="section-label mb-4">Rankings & admissions</h2>
+        <Links items={rankingLinks} />
+      </section>
     </div>
   );
 }
