@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { allSchools, schoolDataMap } from "@/data/schools";
-import { featuredPairs, ivy, pairSlug, shortName } from "./collegeLinks";
+import { featuredPairs, pairSlug, shortName } from "./collegeLinks";
 import { csuGuides } from "./csuGuides";
 import { ucCampuses, ucFields, ucProfiles, ucRate, ucRows } from "./ucGuides";
 import { csuData } from "@/data/csu";
@@ -16,8 +16,6 @@ test("comparisons have one URL in either order and distinct readable labels", ()
     expect(pairSlug(b, a)).toBe(pair);
     expect(Object.keys(schoolDataMap[a].years).some((y) => schoolDataMap[b].years[y])).toBe(true);
   }
-  expect(new Set(ivy).size).toBe(8);
-  expect(ivy.every((s) => schoolDataMap[s])).toBe(true);
 });
 
 test("California guides have unique paths, multi-campus discipline pages and reciprocal links", () => {

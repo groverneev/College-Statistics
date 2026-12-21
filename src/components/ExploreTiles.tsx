@@ -1,5 +1,3 @@
-import { Links } from "./Discovery";
-import { rankingLinks } from "@/lib/collegeLinks";
 import Link from "@/components/HoverLink";
 
 interface Tile {
@@ -143,10 +141,6 @@ export default function ExploreTiles() {
           </Link>
         ))}
       </div>
-      <section className="mt-10">
-        <h2 className="section-label mb-4">Rankings & admissions</h2>
-        <Links items={rankingLinks} />
-      </section>
     </div>
   );
 }

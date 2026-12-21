@@ -4,7 +4,7 @@ import { trends } from "@/data/trends/index";
 import { lastCommitDates, latestCommitDate } from "@/lib/gitDates";
 import { ucCampuses, ucFields } from "@/lib/ucGuides";
 import { csuGuides } from "@/lib/csuGuides";
-import { featuredPairs, rankingLinks } from "@/lib/collegeLinks";
+import { featuredPairs } from "@/lib/collegeLinks";
 import { SITE_URL } from "@/lib/seo";
 
 // Files that shape every school page, so a template change counts as an update to each one.
@@ -46,13 +46,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const ucLastMod = latestCommitDate(["src/data/uc", "src/app/uc", "src/lib/ucGuides.ts"]);
   const csuLastMod = latestCommitDate(["src/data/csu", "src/app/csu", "src/lib/csuGuides.ts"]);
 
-  const rankingPages: MetadataRoute.Sitemap = rankingLinks.map(({ href }) => ({
-    url: SITE_URL + href,
-    lastModified: latestSchoolUpdate,
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
-
   const ucGuidePages: MetadataRoute.Sitemap = [...ucCampuses, ...ucFields].map(({ href }) => ({
     url: SITE_URL + href,
     lastModified: ucLastMod,
@@ -78,7 +71,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticPages,
     ...schoolPages,
     ...trendPages,
-    ...rankingPages,
     ...ucGuidePages,
     ...csuGuidePages,
     ...comparisonPages,

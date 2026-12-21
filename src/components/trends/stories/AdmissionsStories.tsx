@@ -103,7 +103,7 @@ export function ChangingSelectivity() {
         items={[
           { href: "/compare/auburn-vs-floridastate", label: "Auburn vs. Florida State" },
           { href: "/northeastern", label: "Northeastern admissions" },
-          { href: "/rankings/acceptance-rate", label: "Latest acceptance rates" },
+          { href: "/schools", label: "Latest acceptance rates" },
         ]}
       />
     </article>

@@ -1,5 +1,5 @@
 import { ucCampuses, ucProfiles } from "@/lib/ucGuides";
-import { featuredPairs, ivy, pairSlug, shortName } from "@/lib/collegeLinks";
+import { featuredPairs, pairSlug, shortName } from "@/lib/collegeLinks";
 import { reportRows } from "@/data/trends/international-enrollment/data";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -67,15 +67,11 @@ export default async function SchoolPage({ params }: PageProps) {
       { href: campus.href, label: "Acceptance rates by discipline" },
       { href: "/trends/uc-2026-applications", label: "UC application trends" },
     );
-  if (ivy.includes(schoolSlug))
-    related.push({ href: "/ivy-league", label: "Ivy League admissions" });
   if (reportRows.some((r) => r.slug === schoolSlug))
     related.push({
       href: "/trends/international-enrollment-exposure",
       label: "International enrollment trends",
     });
-  if (Object.values(schoolData.years).some((y) => y.admissions.earlyDecision?.applied))
-    related.push({ href: "/early-decision", label: "Compare early decision rates" });
   const start = schoolData.years["2016-2017"]?.admissions.acceptanceRate;
   const end = schoolData.years["2025-2026"]?.admissions.acceptanceRate;
   if (start != null && end != null && start > end)

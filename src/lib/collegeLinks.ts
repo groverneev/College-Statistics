@@ -1,14 +1,3 @@
-export const ivy = [
-  "brown",
-  "columbia",
-  "cornell",
-  "dartmouth",
-  "harvard",
-  "princeton",
-  "upenn",
-  "yale",
-];
-
 export const featuredPairs = [
   "ucla-vs-ucberkeley",
   "harvard-vs-yale",
@@ -117,13 +106,6 @@ export function shortName(school: { slug: string; name: string }) {
       )
   );
 }
-
-export const rankingLinks = [
-  { href: "/rankings/acceptance-rate", label: "Lowest acceptance rates" },
-  { href: "/rankings/sat", label: "Highest median SAT scores" },
-  { href: "/early-decision", label: "Early decision rates" },
-  { href: "/ivy-league", label: "Ivy League admissions" },
-];
 
 function parseHex(hex: string): [number, number, number] | null {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());

@@ -1,5 +1,3 @@
-import { Links } from "@/components/Discovery";
-import { rankingLinks } from "@/lib/collegeLinks";
 import SearchBar from "@/components/SearchBar";
 import SortableSchools from "@/components/SortableSchools";
 import { allSchools, schoolCards } from "@/data/schools";
@@ -23,9 +21,6 @@ export default function BrowseSchoolsPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="mb-7">
-          <Links items={[{ href: "/compare", label: "Compare two schools" }, ...rankingLinks]} />
-        </div>
         <SortableSchools schools={schoolCards} />
       </div>
     </div>
