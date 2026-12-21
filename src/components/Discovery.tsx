@@ -31,7 +31,10 @@ export function DiscoveryPage({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12 text-slate-900 space-y-7">
       <div className="flex items-center justify-between gap-3">
-        <Link href={back.href} className="text-sm font-medium text-blue-700 hover:underline">
+        <Link
+          href={back.href}
+          className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors"
+        >
           ← {back.label}
         </Link>
       </div>

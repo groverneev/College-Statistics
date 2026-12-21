@@ -22,11 +22,9 @@ export default function SavedSchoolsDashboard() {
               : "Start building your college list"}
           </p>
         </div>
-        <Link
-          href="/schools"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-blue-600 hover:text-blue-700"
-        >
-          Browse all schools &rarr;
+        <Link href="/schools" className="browse-all-btn">
+          Browse all schools
+          <span aria-hidden>&rarr;</span>
         </Link>
       </div>
 
