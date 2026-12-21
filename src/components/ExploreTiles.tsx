@@ -113,12 +113,14 @@ export default function ExploreTiles() {
   return (
     <div className="max-w-6xl mx-auto px-4 pt-16 pb-24">
       <h2 className="section-label mb-5">Explore</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {tiles.map((tile) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        {tiles.map((tile, i) => (
           <Link
             key={tile.href}
             href={tile.href}
-            className="group last:sm:col-span-2 last:lg:col-span-1"
+            className={`group ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${
+              i === tiles.length - 1 ? "sm:col-span-2" : ""
+            }`}
           >
             <div className="explore-card rounded-xl p-6 h-full flex flex-col">
               <div className="mb-5">{tile.visual}</div>
