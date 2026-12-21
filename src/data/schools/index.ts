@@ -173,6 +173,27 @@ type SchoolMetadata = {
   featured?: boolean;
 };
 
+function ratio(part: number | undefined, whole: number | undefined): number | undefined {
+  return part !== undefined && whole ? part / whole : undefined;
+}
+
+// The JSON stores rates rounded to four places; rounding those again for display
+// can land 0.1 point off, so recompute from the counts whenever they exist.
+function withExactRates(school: SchoolData): SchoolData {
+  const years = Object.fromEntries(
+    Object.entries(school.years).map(([year, data]) => {
+      const a = data.admissions;
+      const acceptanceRate = ratio(a.admitted, a.applied) ?? a.acceptanceRate;
+      const yieldRate = ratio(a.enrolled, a.admitted) ?? a.yield;
+      const admissions = { ...a };
+      if (acceptanceRate !== undefined) admissions.acceptanceRate = acceptanceRate;
+      if (yieldRate !== undefined) admissions.yield = yieldRate;
+      return [year, { ...data, admissions }];
+    }),
+  );
+  return { ...school, years };
+}
+
 export const allSchools: SchoolData[] = [
   bostonCollegeData as SchoolData,
   bostonUniversityData as SchoolData,
@@ -322,7 +343,7 @@ export const allSchools: SchoolData[] = [
   lsuData as SchoolData,
   tcuData as SchoolData,
   universityofarkansasData as SchoolData,
-];
+].map(withExactRates);
 
 export const SCHOOL_METADATA: Record<string, SchoolMetadata> = {
   bostoncollege: {
