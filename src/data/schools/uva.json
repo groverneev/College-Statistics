@@ -3,8 +3,8 @@
   "slug": "uva",
   "profile": {
     "admissionsFactors": {
-      "sourceYear": "2024-2025",
-      "sourcePdf": "College-Data/UniversityVirginia/CDS_2024-2025.pdf",
+      "sourceYear": "2025-2026",
+      "sourcePdf": "College-Data/uva/uva-cds-2025-2026.pdf",
       "section": "C7",
       "academic": {
         "rigorOfSecondarySchoolRecord": "very_important",
@@ -729,6 +729,89 @@
         "averageAidPackage": 39121,
         "averageNeedBasedGrant": 36246,
         "percentNeedFullyMet": 1
+      }
+    },
+    "2025-2026": {
+      "admissions": {
+        "applied": 64457,
+        "admitted": 10086,
+        "enrolled": 3978,
+        "byGender": {
+          "men": {
+            "applied": 29657,
+            "admitted": 4564,
+            "enrolled": 1779
+          },
+          "women": {
+            "applied": 34776,
+            "admitted": 5520,
+            "enrolled": 2198
+          }
+        },
+        "earlyDecision": {
+          "applied": 4969,
+          "admitted": 1376
+        },
+        "acceptanceRate": 0.1565,
+        "yield": 0.3944
+      },
+      "testScores": {
+        "sat": {
+          "composite": {
+            "p25": 1410,
+            "p50": 1470,
+            "p75": 1510
+          },
+          "readingWriting": {
+            "p25": 700,
+            "p50": 740,
+            "p75": 760
+          },
+          "math": {
+            "p25": 710,
+            "p50": 750,
+            "p75": 780
+          },
+          "submissionRate": 0.487
+        },
+        "act": {
+          "composite": {
+            "p25": 32,
+            "p50": 33,
+            "p75": 34.25
+          },
+          "submissionRate": 0.145
+        }
+      },
+      "demographics": {
+        "enrollment": {
+          "undergraduate": 17848,
+          "graduate": 8837,
+          "total": 26685
+        },
+        "byRace": {
+          "international": 921,
+          "hispanicLatino": 1522,
+          "blackAfricanAmerican": 1336,
+          "white": 8510,
+          "asian": 3548,
+          "americanIndianAlaskaNative": 17,
+          "nativeHawaiianPacificIslander": 7,
+          "twoOrMoreRaces": 1051,
+          "unknown": 936
+        }
+      },
+      "costs": {
+        "tuition": 20897,
+        "fees": 3950,
+        "roomAndBoard": 17234,
+        "totalCOA": 42081
+      },
+      "financialAid": {
+        "averageAidPackage": 40170,
+        "averageNeedBasedGrant": 37354,
+        "percentReceivingAid": 0.3012,
+        "percentNeedFullyMet": 1.0
       }
     }
   }
