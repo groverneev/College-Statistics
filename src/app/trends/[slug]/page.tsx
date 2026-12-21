@@ -1,4 +1,3 @@
-import { CopyLink } from "@/components/Share";
 import { notFound } from "next/navigation";
 import { trends } from "@/data/trends/index";
 import { getStoryComponent } from "@/data/trends/storyRegistry";
@@ -56,9 +55,6 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
 
       <div className="max-w-5xl mx-auto px-4 py-10">
         <StoryComponent />
-        <div className="mt-6">
-          <CopyLink label="Copy story link" />
-        </div>
       </div>
     </div>
   );

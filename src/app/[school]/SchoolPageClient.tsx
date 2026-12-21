@@ -1,6 +1,5 @@
 "use client";
 
-import { CopyLink } from "@/components/Share";
 import { Links, type Destination } from "@/components/Discovery";
 import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import Link from "@/components/HoverLink";
@@ -247,7 +246,6 @@ export default function SchoolPageClient({
           Admissions Data Dashboard | Common Data Set {yearRange}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <CopyLink variant="dark" />
           <SaveSchoolButton
             schoolSlug={schoolData.slug}
             schoolName={schoolData.name}

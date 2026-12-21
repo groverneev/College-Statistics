@@ -1,6 +1,5 @@
 "use client";
 
-import { CopyLink } from "./Share";
 import Link from "@/components/HoverLink";
 import { schoolCards } from "@/data/school-index.generated";
 import SchoolCard from "@/components/SchoolCard";
@@ -23,15 +22,6 @@ export default function SavedSchoolsDashboard() {
               : "Start building your college list"}
           </p>
         </div>
-        {hasSaved && (
-          <CopyLink
-            label="Copy list link (schools only)"
-            path={`/list#${savedSchools
-              .map((s) => s.schoolSlug)
-              .sort()
-              .join(",")}`}
-          />
-        )}
         <Link
           href="/schools"
           className="inline-flex min-h-11 items-center text-sm font-medium text-blue-600 hover:text-blue-700"

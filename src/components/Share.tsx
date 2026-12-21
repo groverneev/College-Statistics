@@ -1,53 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
 const lightButton =
   "inline-flex min-h-11 items-center rounded-lg bg-white px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 transition-colors";
-
-const darkButton =
-  "inline-flex min-h-11 items-center rounded-lg bg-white/10 border border-white/30 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 transition-colors";
-
-export function CopyLink({
-  path,
-  label = "Copy link",
-  variant = "light",
-}: {
-  path?: string;
-  label?: string;
-  variant?: "light" | "dark";
-}) {
-  const [status, setStatus] = useState("");
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current != null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function copy() {
-    const url = path ? new URL(path, location.origin).href : location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus("Link copied");
-      if (timerRef.current != null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setStatus(""), 2000);
-    } catch {
-      window.prompt("Copy this link", url);
-    }
-  }
-  return (
-    <button
-      type="button"
-      className={variant === "dark" ? darkButton : lightButton}
-      onClick={copy}
-      aria-live="polite"
-    >
-      {status || label}
-    </button>
-  );
-}
 
 interface Bar {
   label: string;

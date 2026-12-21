@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "@/components/HoverLink";
-import { CopyLink } from "./Share";
 
 export type Destination = { href: string; label: string };
 export function Links({ items }: { items: Destination[] }) {
@@ -35,7 +34,6 @@ export function DiscoveryPage({
         <Link href={back.href} className="text-sm font-medium text-blue-700 hover:underline">
           ← {back.label}
         </Link>
-        <CopyLink />
       </div>
       <header>
         <h1 className="text-3xl sm:text-4xl tracking-tight font-bold text-balance">{title}</h1>

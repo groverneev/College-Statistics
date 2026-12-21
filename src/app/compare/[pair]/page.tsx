@@ -3,7 +3,6 @@ import Link from "@/components/HoverLink";
 import ComparePicker from "@/components/ComparePicker";
 import CompareTrendCharts, { type CompareTrendPoint } from "@/components/CompareTrendCharts";
 import FeaturedPairs from "@/components/FeaturedPairs";
-import { CopyLink } from "@/components/Share";
 import { getSchoolColor, SCHOOL_METADATA, schoolDataMap } from "@/data/schools";
 import {
   featuredPairs,
@@ -310,7 +309,6 @@ export default async function PairPage({ params }: Props) {
               </svg>
               All comparisons
             </Link>
-            <CopyLink variant="dark" />
           </div>
 
           <div className="text-center max-w-3xl mx-auto">

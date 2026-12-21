@@ -1,6 +1,5 @@
 "use client";
 
-import { CopyLink } from "@/components/Share";
 import { useDashboardQuery } from "@/components/useDashboardQuery";
 import { useMemo } from "react";
 import { formatNumber as fmtNum } from "@/utils/dataHelpers";
@@ -499,7 +498,6 @@ export default function UCPageClient({ dataByYear, availableYears }: Props) {
               </select>
             </>
           )}
-          <CopyLink />
         </div>
 
         {mode === "explore" && (

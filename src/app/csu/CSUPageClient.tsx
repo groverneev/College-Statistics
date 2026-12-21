@@ -1,6 +1,5 @@
 "use client";
 
-import { CopyLink } from "@/components/Share";
 import { useDashboardQuery } from "@/components/useDashboardQuery";
 import { useMemo } from "react";
 import {
@@ -785,7 +784,6 @@ export default function CSUPageClient() {
               <h1 className="text-xl font-bold text-gray-900">
                 CSU Acceptance Rates by Campus and Discipline
               </h1>
-              <CopyLink />
               <p className="text-xs text-gray-400">
                 Fall {CSU_EARLIEST_FALL}–{CSU_LATEST_FALL} admissions ·{" "}
                 {csuCampusesBySelectivity.length} campuses · {csuAreasByVolume.length} discipline
