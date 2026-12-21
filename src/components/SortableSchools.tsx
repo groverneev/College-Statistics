@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDashboardQuery } from "./useDashboardQuery";
-import { CopyLink } from "./Share";
 import SchoolCard from "@/components/SchoolCard";
 import type { SchoolCardData } from "@/data/schools";
 
@@ -275,14 +274,11 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap justify-between items-center gap-3">
-        <h2 className="text-2xl font-semibold text-gray-800">
-          {activeFilterCount > 0
-            ? `${visible.length} of ${schools.length} schools`
-            : `All Schools (${schools.length})`}
-        </h2>
-        <CopyLink label="Copy results link" />
-      </div>
+      <h2 className="mb-4 text-2xl font-semibold text-gray-800">
+        {activeFilterCount > 0
+          ? `${visible.length} of ${schools.length} schools`
+          : `All Schools (${schools.length})`}
+      </h2>
 
       <div className="mb-8 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center text-sm text-gray-600">

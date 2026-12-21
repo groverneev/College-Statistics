@@ -28,7 +28,6 @@ export default function ComparePage() {
       <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12 space-y-10 sm:space-y-14">
         <section>
           <div className="mb-4 sm:mb-5">
-            <p className="section-label mb-1">Featured Matchups</p>
             <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
               Popular College Comparisons
             </h2>
