@@ -363,6 +363,22 @@ export default function CommonAppDecember2026Story() {
           { href: "/schools", label: "Browse colleges" },
         ]}
       />
+
+      <section className="border-t border-slate-200 pt-6 text-sm leading-6 text-slate-600">
+        <h2 className="mb-2 text-lg font-semibold text-slate-800">About the data</h2>
+        <p>
+          Figures come from Common App’s{" "}
+          <a
+            href="https://www.commonapp.org/files/DAR/deadline-updates/2026-27/Common-App-Deadline-Update-2026-December.pdf"
+            className="text-blue-700 hover:underline"
+          >
+            Deadline Update through December 1
+          </a>
+          , published December 15, 2026. It covers 965 colleges that have been members for the past
+          five years. The Arizona comparison and the international share of added applications are
+          College Statistics calculations.
+        </p>
+      </section>
     </article>
   );
 }
