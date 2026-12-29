@@ -18,6 +18,7 @@ interface PageMetadataOptions {
   description: string;
   path: string;
   type?: "website" | "article";
+  publishedTime?: string;
   defaultImage?: boolean;
 }
 
@@ -26,6 +27,7 @@ export function pageMetadata({
   description,
   path,
   type = "website",
+  publishedTime,
   defaultImage = true,
 }: PageMetadataOptions): Metadata {
   const images = defaultImage ? { images: [DEFAULT_OG_IMAGE] } : {};
@@ -40,6 +42,7 @@ export function pageMetadata({
       siteName: SITE_NAME,
       locale: "en_US",
       type,
+      ...(publishedTime ? { publishedTime } : {}),
       ...images,
     },
     twitter: {

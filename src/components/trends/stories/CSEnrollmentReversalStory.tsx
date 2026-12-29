@@ -1,5 +1,6 @@
 "use client";
 
+import { Links } from "@/components/Discovery";
 import DeferredChart from "@/components/charts/DeferredChart";
 import {
   apCsaSeries,
@@ -77,7 +78,7 @@ function Section({
 }) {
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-3">{heading}</h3>
+      <h2 className="text-lg font-semibold text-gray-800 mb-3">{heading}</h2>
       {body && <p className="text-gray-700 leading-relaxed text-sm">{body}</p>}
       {bullets && (
         <ul className="space-y-2 mt-3">
@@ -103,9 +104,9 @@ function ApCsaChart() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         AP Computer Science A Test Takers
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">
         2002–2026 · 2026 preliminary · decline from the 2024 peak in red
       </p>
@@ -154,7 +155,7 @@ function SciIndexedChart() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">AP Science Exams Indexed to 2024</h3>
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">AP Science Exams Indexed to 2024</h2>
       <p className="text-sm text-gray-500 mb-4">
         2024 = 100 · each exam indexed to its own 2024 total · 2026 preliminary
       </p>
@@ -219,9 +220,9 @@ function CsSplitChart() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         AP CS A vs. CS Principles Test Takers
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">2022–2026 · 2026 preliminary</p>
       <DeferredChart height={300}>
         {({ LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend }) => (
@@ -266,7 +267,7 @@ function DeclinesBySourceChart() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">CS Enrollment Declines by Source</h3>
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">CS Enrollment Declines by Source</h2>
       <p className="text-sm text-gray-500 mb-4">
         Percent change · measurement window noted per bar
       </p>
@@ -312,7 +313,7 @@ function DeclinesBySourceChart() {
 function Sources() {
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">Sources</h3>
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">Sources</h2>
       <ul className="space-y-2">
         {sourceLinks.map((s) => (
           <li key={s.url} className="text-sm">
@@ -362,7 +363,7 @@ export default function CSEnrollmentReversalStory() {
       />
 
       <div className="card p-4 sm:p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Key Takeaways</h3>
+        <h2 className="text-lg font-semibold text-gray-800 mb-4">Key Takeaways</h2>
         <ul className="space-y-2">
           {takeaways.map((t, i) => (
             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm">
@@ -374,6 +375,15 @@ export default function CSEnrollmentReversalStory() {
       </div>
 
       <Sources />
+      <Links
+        items={[
+          {
+            href: "/trends/uc-computer-science-admissions",
+            label: "UC computer science acceptance rates",
+          },
+          { href: "/uc/computer-science", label: "Compare UC computer science by campus" },
+        ]}
+      />
     </div>
   );
 }

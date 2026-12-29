@@ -29,10 +29,10 @@ function InternationalShareChart({ story }: StoryProps) {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         {metrics.schoolsAtLeastTenPercent} of {metrics.reportSchoolCount} Schools Reported
         Double-Digit International Enrollment
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">
         {reportYear} · 15 highest shares shown; international undergraduates as a share of all
         undergraduates
@@ -112,10 +112,10 @@ function MedianShareTrendChart({ story }: StoryProps) {
   const { annualMedianRows, baseYear, metrics, reportYear } = story;
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         Median Share Rose from {metrics.medianBaseShare.toFixed(1)}% to{" "}
         {metrics.medianReportShare.toFixed(1)}%
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">
         {baseYear} to {reportYear} · median across the same {metrics.comparisonSchoolCount}-school
         panel
@@ -170,9 +170,9 @@ function ShareChangeChart({ story }: StoryProps) {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         {metrics.schoolsUp} Schools Gained Share; {metrics.schoolsDown} Declined
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">
         {baseYear} → {reportYear} · selected schools shown · percentage-point change
       </p>
@@ -245,7 +245,7 @@ function Sources({ story }: StoryProps) {
   const { sourceLinks, sourceNote } = story;
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">Sources and methodology</h3>
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">Sources and methodology</h2>
       <ul className="space-y-2">
         {sourceLinks.map((source) => (
           <li key={source.url} className="text-sm">
@@ -290,7 +290,7 @@ export default function InternationalEnrollmentStoryClient({ story }: StoryProps
       <MedianShareTrendChart story={story} />
 
       <div className="card p-4 sm:p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Key findings</h3>
+        <h2 className="text-lg font-semibold text-gray-800 mb-4">Key findings</h2>
         <ul className="space-y-3">
           {factBullets.map((fact) => (
             <li key={fact} className="flex items-start gap-3 text-gray-700 text-sm">

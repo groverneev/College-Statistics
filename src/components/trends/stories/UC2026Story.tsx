@@ -1,5 +1,6 @@
 "use client";
 
+import { Links } from "@/components/Discovery";
 import DeferredChart from "@/components/charts/DeferredChart";
 import { campusData, appTypeMix, lede, takeaways } from "@/data/trends/uc-2026-applications/data";
 import useMediaQuery from "@/components/useMediaQuery";
@@ -118,9 +119,9 @@ function FirstYearByCampus() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         First-Year Applications by Campus
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">Fall 2025 vs Fall 2026</p>
       {isDesktop ? (
         <div>
@@ -174,9 +175,9 @@ function YoYChange() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         First-Year Application Growth by Campus
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">Year-over-year % change, Fall 2025 → Fall 2026</p>
       {isDesktop ? (
         <div>
@@ -229,9 +230,9 @@ function AppTypeMix() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">
         First-Year Application Mix (System-Wide)
-      </h3>
+      </h2>
       <p className="text-sm text-gray-500 mb-4">CA Resident vs Domestic OOS vs International</p>
       {isDesktop ? (
         <div>
@@ -303,7 +304,7 @@ function TransferByCampus() {
 
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-1">Transfer Applications by Campus</h3>
+      <h2 className="text-lg font-semibold text-gray-800 mb-1">Transfer Applications by Campus</h2>
       <p className="text-sm text-gray-500 mb-4">Fall 2025 vs Fall 2026: Merced nearly doubled</p>
       {isDesktop ? (
         <div>
@@ -347,9 +348,9 @@ function TransferByCampus() {
 function DataTable() {
   return (
     <div className="card p-4 sm:p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">
         Full Data: First-Year &amp; Transfer Applications
-      </h3>
+      </h2>
       <div className="space-y-3 sm:hidden">
         {campusData.map((d) => {
           const fyChange = percentChange(d.firstYear2025, d.firstYear2026);
@@ -480,7 +481,7 @@ export default function UC2026Story() {
       <TransferByCampus />
 
       <div className="card p-4 sm:p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Key Takeaways</h3>
+        <h2 className="text-lg font-semibold text-gray-800 mb-4">Key Takeaways</h2>
         <ul className="space-y-2">
           {takeaways.map((t, i) => (
             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm">
@@ -492,6 +493,15 @@ export default function UC2026Story() {
       </div>
 
       <DataTable />
+      <Links
+        items={[
+          { href: "/uc", label: "Explore UC admissions" },
+          {
+            href: "/trends/uc-computer-science-admissions",
+            label: "UC computer science acceptance rates",
+          },
+        ]}
+      />
     </div>
   );
 }

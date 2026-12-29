@@ -1,5 +1,6 @@
 "use client";
 
+import { Links } from "@/components/Discovery";
 import useMediaQuery from "@/components/useMediaQuery";
 import DeferredChart from "@/components/charts/DeferredChart";
 
@@ -585,6 +586,16 @@ export default function CommonApp2026Story() {
           institutions.
         </p>
       </div>
+      <Links
+        items={[
+          { href: "/trends/common-app-december-2026", label: "How the 2026–27 season compares" },
+          {
+            href: "/trends/international-enrollment-exposure",
+            label: "International student share by college",
+          },
+          { href: "/schools", label: "Browse colleges" },
+        ]}
+      />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { trends } from "@/data/trends/index";
 import { getStoryComponent } from "@/data/trends/storyRegistry";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 // Unknown slugs get the static 404 page instead of an on-demand render.
 export const dynamicParams = false;
@@ -15,10 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const story = trends.find((t) => t.slug === slug);
   if (!story) return {};
   return pageMetadata({
-    title: `${story.title} – College Statistics`,
-    description: story.preview,
+    title: story.seoTitle,
+    description: story.seoDescription ?? story.preview,
     path: `/trends/${story.slug}`,
     type: "article",
+    publishedTime: story.date,
+    defaultImage: false,
   });
 }
 
@@ -29,8 +31,27 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   if (!story) notFound();
   if (!StoryComponent) notFound();
 
+  const url = `${SITE_URL}/trends/${story.slug}`;
+  const publisher = { "@type": "Organization", name: SITE_NAME, url: SITE_URL };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: story.title,
+    description: story.seoDescription ?? story.preview,
+    image: `${url}/opengraph-image`,
+    datePublished: story.date,
+    author: publisher,
+    publisher,
+    mainEntityOfPage: url,
+  };
+
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD from our own story data
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-14 px-4 text-center text-white">
         <div className="flex flex-wrap justify-center gap-2 mb-4">
           {story.tags.map((tag) => (
@@ -44,12 +65,14 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
         </h1>
         <p className="text-gray-300 text-lg max-w-2xl mx-auto mb-2">{story.subtitle}</p>
         <p className="text-gray-400 text-sm">
-          {new Date(story.date).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            timeZone: "UTC",
-          })}
+          <time dateTime={story.date}>
+            {new Date(story.date).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              timeZone: "UTC",
+            })}
+          </time>
         </p>
       </div>
 
