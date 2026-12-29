@@ -8,7 +8,7 @@ Next.js application for publishing Common Data Set statistics.
 - Do not add a `Co-Authored-By: __model_name__` trailer to commits.
 - To add a college or new CDS years, follow `skills/add-college/SKILL.md`.
 - Do not write data-update notes or reports anywhere in the repo (no `docs/` files). Summarize what you did in your final message only.
-- Don't clutter pages with source or methodology info (source labels, footnotes, caveats under charts). Ask before adding any.
+- On individual school pages (`src/app/[school]`), don't add source or methodology info (source labels, footnotes, caveats under charts) without asking first. This rule doesn't apply to other pages, such as trend stories.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
