@@ -1,5 +1,6 @@
 # Tells Bing, Yandex, and other IndexNow search engines which pages changed after each production deploy.
 # Pages are compared by a hash of their HTML (scripts/styles stripped), so only new or edited pages are sent.
+# The hashes come from a build made here: crawling the live site on every deploy used up Vercel ISR reads.
 name: IndexNow
 
 on:
@@ -24,9 +25,17 @@ jobs:
     env:
       HOST: collegestatistics.org
       KEY: d7089004e22a4b88d5119315dc7dd44a
-      SITEMAP: https://collegestatistics.org/sitemap.xml
       SUBMIT_ALL: ${{ inputs.all || 'false' }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       # actions/cache does not run on deployment_status events, so page hashes are kept as an artifact instead.
       - name: Download previous page hashes
         env:
@@ -35,62 +44,7 @@ jobs:
           prev=$(gh run list -R "$GITHUB_REPOSITORY" -w IndexNow -s success -L 1 --json databaseId --jq ".[0].databaseId")
           if [ -n "$prev" ]; then gh run download "$prev" -R "$GITHUB_REPOSITORY" -n indexnow-hashes -D .indexnow || echo "No previous hashes"; fi
       - name: Submit changed URLs
-        run: |
-          cat > indexnow.mjs <<'JS'
-          import { createHash } from "node:crypto";
-          import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-          const { HOST, KEY, SITEMAP, SUBMIT_ALL } = process.env;
-          const cacheFile = ".indexnow/hashes.json";
-          const prev = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, "utf8")) : {};
-
-          async function locs(url) {
-            const xml = await (await fetch(url)).text();
-            const found = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
-            return /<sitemapindex/.test(xml) ? (await Promise.all(found.map(locs))).flat() : found;
-          }
-          const normalize = (html) =>
-            html
-              .replace(/<script\b[\s\S]*?<\/script>/gi, "")
-              .replace(/<style\b[\s\S]*?<\/style>/gi, "")
-              .replace(/<link\b[^>]*>/gi, "")
-              .replace(/\s+/g, " ");
-
-          const urls = [...new Set(await locs(SITEMAP))];
-          const next = {};
-          const changed = [];
-          for (let i = 0; i < urls.length; i += 8) {
-            await Promise.all(
-              urls.slice(i, i + 8).map(async (url) => {
-                const res = await fetch(url);
-                if (!res.ok) return console.log(`skip ${res.status} ${url}`);
-                next[url] = createHash("sha256").update(normalize(await res.text())).digest("hex");
-                if (SUBMIT_ALL === "true" || prev[url] !== next[url]) changed.push(url);
-              }),
-            );
-          }
-          console.log(`${urls.length} URLs in sitemap, ${changed.length} new or changed`);
-          for (let i = 0; i < changed.length; i += 10000) {
-            const res = await fetch("https://api.indexnow.org/indexnow", {
-              method: "POST",
-              headers: { "Content-Type": "application/json; charset=utf-8" },
-              body: JSON.stringify({
-                host: HOST,
-                key: KEY,
-                keyLocation: `https://${HOST}/${KEY}.txt`,
-                urlList: changed.slice(i, i + 10000),
-              }),
-            });
-            console.log(`IndexNow responded ${res.status}`);
-            if (!res.ok && res.status !== 202) {
-              console.log(await res.text());
-              process.exit(1);
-            }
-          }
-          changed.forEach((url) => console.log(`  ${url}`));
-          mkdirSync(".indexnow", { recursive: true });
-          writeFileSync(cacheFile, JSON.stringify(next));
-          JS
-          node indexnow.mjs
+        run: node scripts/indexnow.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: indexnow-hashes
