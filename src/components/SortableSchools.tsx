@@ -3,11 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDashboardQuery } from "./useDashboardQuery";
 import SchoolCard from "@/components/SchoolCard";
+import { schoolCards as schools } from "@/data/school-index.generated";
 import type { SchoolCardData } from "@/data/schools";
-
-interface SortableSchoolsProps {
-  schools: SchoolCardData[];
-}
 
 type SortValue = "acceptance" | "name" | "classSize" | "sat" | "cost" | "yield";
 
@@ -216,7 +213,9 @@ function readFiltersFromUrl(params: URLSearchParams): Filters {
   return filters;
 }
 
-export default function SortableSchools({ schools }: SortableSchoolsProps) {
+// Imported rather than passed as a prop, which would repeat the whole list in the page HTML and
+// its navigation payload.
+export default function SortableSchools() {
   const [params, update] = useDashboardQuery();
   const sort = SORT_OPTIONS.find((o) => o.value === params.get("sort"))?.value ?? "acceptance";
   const direction = params.get("order") === "desc" ? "desc" : "asc";
@@ -233,7 +232,7 @@ export default function SortableSchools({ schools }: SortableSchoolsProps) {
         sort,
         direction,
       ),
-    [schools, activeFilterCount, filters, sort, direction],
+    [activeFilterCount, filters, sort, direction],
   );
 
   function updateFilters(next: Filters) {

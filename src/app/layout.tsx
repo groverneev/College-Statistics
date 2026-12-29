@@ -42,7 +42,7 @@ export default function RootLayout({
                 <SearchParamsSync />
               </Suspense>
               <main className="flex-1 pt-16">{children}</main>
-              <Footer />
+              <Footer year={new Date().getFullYear()} />
             </NotesProvider>
           </SavedSchoolsProvider>
         </SessionProvider>

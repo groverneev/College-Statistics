@@ -144,12 +144,12 @@ export default function DemographicsTrendChart({
               )}
             </DeferredChart>
           </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
-            <span className="flex items-center gap-1.5">
+          <div className="chart-legend">
+            <span>
               <span className="h-0.5 w-4" style={{ backgroundColor: schoolColor }} />
               Undergraduate
             </span>
-            <span className="flex items-center gap-1.5">
+            <span>
               <span className="h-0.5 w-4 bg-green-600" />
               Graduate
             </span>

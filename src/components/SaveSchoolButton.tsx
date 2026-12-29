@@ -60,9 +60,6 @@ export default function SaveSchoolButton({
   const buttonStyle = saved
     ? "bg-white/20 border border-white/40 text-white hover:bg-white/30"
     : "bg-white/10 border border-white/30 text-white hover:bg-white/20";
-  const iconStyle = saved
-    ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
-    : "text-gray-400 hover:text-gray-600 hover:bg-gray-100";
 
   return (
     <div className={full ? "relative inline-block" : "relative"} ref={popoverRef}>
@@ -71,24 +68,14 @@ export default function SaveSchoolButton({
         onClick={handleClick}
         className={
           full
-            ? `flex min-h-11 items-center space-x-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${buttonStyle}`
-            : `flex h-11 w-11 items-center justify-center rounded-full transition-colors ${iconStyle}`
+            ? `flex min-h-11 items-center space-x-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${saved ? "saved " : ""}${buttonStyle}`
+            : `save-icon-button${saved ? " saved" : ""}`
         }
         title={full ? undefined : saved ? `Saved as ${categoryInfo?.label}` : "Save school"}
         aria-expanded={popoverOpen}
       >
-        <svg
-          className="w-4 h-4"
-          fill={saved ? "currentColor" : "none"}
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-          />
+        <svg className="bookmark-icon" viewBox="0 0 24 24">
+          <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
         </svg>
         {full && <span>{saved ? `Saved · ${categoryInfo?.label}` : "Save to My List"}</span>}
       </button>

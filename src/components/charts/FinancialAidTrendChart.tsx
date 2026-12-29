@@ -122,17 +122,17 @@ export default function FinancialAidTrendChart({
           )}
         </DeferredChart>
       </div>
-      <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
-        <span className="flex items-center gap-1.5">
+      <div className="chart-legend">
+        <span>
           <span className="h-2.5 w-2.5 rounded-sm bg-green-600" />
           Avg Aid Package
         </span>
-        <span className="flex items-center gap-1.5">
+        <span>
           <span className="h-2.5 w-2.5 rounded-sm bg-gray-200" />
           Total Cost
         </span>
         {hasNetPrice && (
-          <span className="flex items-center gap-1.5">
+          <span>
             <span className="h-0.5 w-4" style={{ backgroundColor: schoolColor }} />
             Avg Net Price
           </span>

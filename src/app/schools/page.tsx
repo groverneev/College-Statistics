@@ -1,6 +1,6 @@
 import SearchBar from "@/components/SearchBar";
 import SortableSchools from "@/components/SortableSchools";
-import { allSchools, schoolCards } from "@/data/schools";
+import { allSchools } from "@/data/schools";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -21,7 +21,7 @@ export default function BrowseSchoolsPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-12">
-        <SortableSchools schools={schoolCards} />
+        <SortableSchools />
       </div>
     </div>
   );

@@ -4,6 +4,8 @@ import { useDashboardQuery } from "@/components/useDashboardQuery";
 import { useMemo } from "react";
 import { formatNumber as fmtNum } from "@/utils/dataHelpers";
 import {
+  availableUCYears as availableYears,
+  ucDataByYear as dataByYear,
   type UCYearData,
   type UCDisciplineData,
   type UCDiscipline,
@@ -11,11 +13,6 @@ import {
   UC_CAMPUS_NAMES,
   UC_CAMPUS_COLORS,
 } from "@/data/uc/index";
-
-interface Props {
-  dataByYear: Record<number, UCYearData>;
-  availableYears: number[];
-}
 
 function admitRate(d: UCDisciplineData): number | null {
   if (d.admits == null || !d.applicants) return null;
@@ -368,7 +365,7 @@ function CampusPanel({
   );
 }
 
-export default function UCPageClient({ dataByYear, availableYears }: Props) {
+export default function UCPageClient() {
   const [params, update] = useDashboardQuery();
   const mode = params.get("mode") === "compare" ? "compare" : "explore";
   function selection(prefix: string, defaultCode: string) {

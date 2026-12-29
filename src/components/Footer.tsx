@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "@/components/HoverLink";
 
-export default function Footer() {
+// A client component so its markup is not also serialized into every page. The year comes from the
+// server render, since computing it here would mismatch the HTML after New Year.
+export default function Footer({ year }: { year: number }) {
   const quickLinks = [
     { href: "/about", label: "About" },
     { href: "/how-it-works", label: "How it Works" },
@@ -107,7 +111,7 @@ export default function Footer() {
 
         <div className="mt-6 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-gray-500 md:flex-row md:justify-between">
           {/* DIAMOND_CHALLENGE_ANONYMIZE: Original line: <p>&copy; {new Date().getFullYear()} College Statistics · groverneev at gmail dot com</p> */}
-          <p>&copy; {new Date().getFullYear()} College Statistics</p>
+          <p>&copy; {year} College Statistics</p>
           <p>
             Data sourced from official Common Data Set reports. For informational purposes only.
           </p>

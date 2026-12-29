@@ -12,9 +12,7 @@ export default memo(function SchoolCard({ school }: { school: SchoolCardData }) 
       </div>
       <Link href={`/${school.slug}`} className="card school-card" style={{ color: school.color }}>
         <h3>{school.name}</h3>
-        <p>
-          {school.yearCount} years of data ({school.yearRange})
-        </p>
+        <p>{`${school.yearCount} years of data (${school.yearRange})`}</p>
         <dl>
           <div>
             <dt>Acceptance Rate</dt>
@@ -27,9 +25,7 @@ export default memo(function SchoolCard({ school }: { school: SchoolCardData }) 
           {school.satP25 !== null && school.satP75 !== null && (
             <div>
               <dt>SAT Range</dt>
-              <dd>
-                {school.satP25}-{school.satP75}
-              </dd>
+              <dd>{`${school.satP25}-${school.satP75}`}</dd>
             </div>
           )}
           <div>

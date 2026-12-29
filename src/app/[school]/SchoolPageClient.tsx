@@ -1,12 +1,26 @@
 "use client";
 
 import { Links, type Destination } from "@/components/Discovery";
-import { memo, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  memo,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "@/components/HoverLink";
 import { useSession } from "@/components/SessionProvider";
 import type { SchoolCardData } from "@/data/schools";
-import type { AdmissionsFactorImportance, SchoolData } from "@/lib/types";
+import type { AdmissionsFactorImportance } from "@/lib/types";
 import { formatNumber, formatPercent, latestReported } from "@/utils/dataHelpers";
+import {
+  GENDER_CARD_SCHOOLS,
+  type PackedSchoolPageData,
+  type SchoolPageData,
+  unpackSchoolPageData,
+} from "@/utils/schoolPageData";
 import {
   AdmissionsTrendChart,
   TestScoresTrendChart,
@@ -21,7 +35,7 @@ import { useNotes } from "@/components/NotesContext";
 import { useSavedSchools } from "@/components/SavedSchoolsContext";
 
 interface SchoolPageClientProps {
-  schoolData: SchoolData;
+  packedSchool: PackedSchoolPageData;
   schoolColor: string;
   summary: string[];
   changes: string[];
@@ -37,9 +51,6 @@ const IMPORTANCE_LABELS: Record<AdmissionsFactorImportance, string> = {
   considered: "Considered",
   not_considered: "Not Considered",
 };
-
-// Gender acceptance card is being piloted on these schools before rolling out everywhere.
-const GENDER_CARD_SCHOOLS = new Set(["caltech", "harveymudd", "mit", "uchicago"]);
 
 const IMPORTANCE_ORDER: AdmissionsFactorImportance[] = [
   "very_important",
@@ -65,7 +76,7 @@ function satRange(range: { p25?: number; p75?: number } | undefined): string | n
 
 // Each headline card shows the newest year that reported its figure; a card the school
 // never reported is left out rather than shown empty.
-function buildStatCards(yearData: SchoolData["years"]): StatCard[] {
+function buildStatCards(yearData: SchoolPageData["years"]): StatCard[] {
   const cards: (StatCard | null)[] = [];
   const applied = latestReported(yearData, (d) => d.admissions.applied);
   cards.push(
@@ -109,7 +120,7 @@ function buildStatCards(yearData: SchoolData["years"]): StatCard[] {
 const SchoolCharts = memo(function SchoolCharts({
   schoolData,
   schoolColor,
-}: Pick<SchoolPageClientProps, "schoolData" | "schoolColor">) {
+}: Pick<SchoolPageClientProps, "schoolColor"> & { schoolData: SchoolPageData }) {
   return (
     <>
       <AdmissionsTrendChart yearData={schoolData.years} schoolColor={schoolColor} />
@@ -131,13 +142,14 @@ const SchoolCharts = memo(function SchoolCharts({
 });
 
 export default function SchoolPageClient({
-  schoolData,
+  packedSchool,
   schoolColor,
   summary,
   changes,
   similarSchools,
   related,
 }: SchoolPageClientProps) {
+  const schoolData = useMemo(() => unpackSchoolPageData(packedSchool), [packedSchool]);
   const { data: session } = useSession();
   const { hasNote } = useNotes();
   const { promptSignIn } = useSavedSchools();
@@ -167,7 +179,7 @@ export default function SchoolPageClient({
 
   const years = Object.keys(schoolData.years).sort();
   const yearRange = `${years[0].split("-")[0]}-${years[years.length - 1].split("-")[1]}`;
-  const admissionsFactors = schoolData.profile?.admissionsFactors;
+  const admissionsFactors = schoolData.admissionsFactors;
   const academicFactors: AdmissionsFactorRow[] = admissionsFactors
     ? [
         [
@@ -209,11 +221,7 @@ export default function SchoolPageClient({
   ) => {
     if (activeImportance !== columnImportance) return null;
     return (
-      <span
-        role="img"
-        aria-label={IMPORTANCE_LABELS[activeImportance]}
-        style={{ color: schoolColor, opacity: 0.85, fontSize: "1.1rem", fontWeight: 600 }}
-      >
+      <span role="img" aria-label={IMPORTANCE_LABELS[activeImportance]}>
         ✓
       </span>
     );
@@ -321,7 +329,17 @@ export default function SchoolPageClient({
           <SchoolCharts schoolData={schoolData} schoolColor={schoolColor} />
 
           {admissionsFactors && (
-            <div className="card p-4 sm:p-6" style={{ backgroundColor: "#ffffff" }}>
+            <div
+              className="card p-4 sm:p-6"
+              style={
+                {
+                  backgroundColor: "#ffffff",
+                  "--school": schoolColor,
+                  "--school-tint": `${schoolColor}18`,
+                  "--school-line": `${schoolColor}40`,
+                } as CSSProperties
+              }
+            >
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-800">Admissions Factors</h3>
                 <p className="text-sm text-gray-600 mt-1">
@@ -345,19 +363,11 @@ export default function SchoolPageClient({
                     >
                       {label}
                     </h4>
-                    <dl className="divide-y divide-gray-100">
+                    <dl className="factor-list divide-y divide-gray-100">
                       {rows.map(([rowLabel, importance]) => (
-                        <div
-                          key={`mobile-${label}-${rowLabel}`}
-                          className="grid grid-cols-[minmax(0,1fr)_6.25rem] items-start gap-3 px-3 py-3 text-sm"
-                        >
-                          <dt className="min-w-0 text-gray-700 leading-snug">{rowLabel}</dt>
-                          <dd
-                            className="text-right text-xs font-medium leading-snug"
-                            style={{ color: schoolColor }}
-                          >
-                            {IMPORTANCE_LABELS[importance]}
-                          </dd>
+                        <div key={`mobile-${label}-${rowLabel}`}>
+                          <dt>{rowLabel}</dt>
+                          <dd>{IMPORTANCE_LABELS[importance]}</dd>
                         </div>
                       ))}
                     </dl>
@@ -366,7 +376,7 @@ export default function SchoolPageClient({
               </div>
 
               <div className="hidden md:block overflow-x-auto">
-                <table className="data-table compact" style={{ tableLayout: "fixed" }}>
+                <table className="data-table compact factor-table">
                   <colgroup>
                     <col style={{ width: "40%" }} />
                     <col style={{ width: "15%" }} />
@@ -376,75 +386,35 @@ export default function SchoolPageClient({
                   </colgroup>
                   <thead>
                     <tr>
-                      <th style={{ textAlign: "left" }}>Factor</th>
-                      <th style={{ textAlign: "center" }}>Very Important</th>
-                      <th style={{ textAlign: "center" }}>Important</th>
-                      <th style={{ textAlign: "center" }}>Considered</th>
-                      <th style={{ textAlign: "center" }}>Not Considered</th>
+                      <th>Factor</th>
+                      <th>Very Important</th>
+                      <th>Important</th>
+                      <th>Considered</th>
+                      <th>Not Considered</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr
-                      style={{
-                        backgroundColor: `${schoolColor}18`,
-                        borderTop: `2px solid ${schoolColor}40`,
-                      }}
-                    >
-                      <td
-                        colSpan={5}
-                        style={{
-                          textAlign: "left",
-                          fontWeight: 700,
-                          fontSize: "0.7rem",
-                          letterSpacing: "0.08em",
-                          textTransform: "uppercase",
-                          color: schoolColor,
-                        }}
-                      >
-                        Academic
-                      </td>
+                    <tr className="factor-group">
+                      <td colSpan={5}>Academic</td>
                     </tr>
                     {academicFactors.map(([label, importance]) => (
                       <tr key={`academic-${label}`}>
-                        <td style={{ textAlign: "left" }}>{label}</td>
+                        <td>{label}</td>
                         {IMPORTANCE_ORDER.map((columnImportance) => (
-                          <td
-                            key={`academic-${label}-${columnImportance}`}
-                            style={{ textAlign: "center" }}
-                          >
+                          <td key={`academic-${label}-${columnImportance}`}>
                             {renderImportanceCell(importance, columnImportance)}
                           </td>
                         ))}
                       </tr>
                     ))}
-                    <tr
-                      style={{
-                        backgroundColor: `${schoolColor}18`,
-                        borderTop: `2px solid ${schoolColor}40`,
-                      }}
-                    >
-                      <td
-                        colSpan={5}
-                        style={{
-                          textAlign: "left",
-                          fontWeight: 700,
-                          fontSize: "0.7rem",
-                          letterSpacing: "0.08em",
-                          textTransform: "uppercase",
-                          color: schoolColor,
-                        }}
-                      >
-                        Nonacademic
-                      </td>
+                    <tr className="factor-group">
+                      <td colSpan={5}>Nonacademic</td>
                     </tr>
                     {nonacademicFactors.map(([label, importance]) => (
                       <tr key={`nonacademic-${label}`}>
-                        <td style={{ textAlign: "left" }}>{label}</td>
+                        <td>{label}</td>
                         {IMPORTANCE_ORDER.map((columnImportance) => (
-                          <td
-                            key={`nonacademic-${label}-${columnImportance}`}
-                            style={{ textAlign: "center" }}
-                          >
+                          <td key={`nonacademic-${label}-${columnImportance}`}>
                             {renderImportanceCell(importance, columnImportance)}
                           </td>
                         ))}

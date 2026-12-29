@@ -110,12 +110,12 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
             )}
           </DeferredChart>
         </div>
-        <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
-          <span className="flex items-center gap-1.5">
+        <div className="chart-legend">
+          <span>
             <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: schoolColor }} />
             Applications
           </span>
-          <span className="flex items-center gap-1.5">
+          <span>
             <span className="h-0.5 w-4 bg-orange-500" />
             Acceptance Rate
           </span>
@@ -168,15 +168,15 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
               )}
             </DeferredChart>
           </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
-            <span className="flex items-center gap-1.5">
+          <div className="chart-legend">
+            <span>
               <span
                 className="h-2.5 w-2.5 rounded-sm opacity-60"
                 style={{ backgroundColor: schoolColor }}
               />
               ED Applications
             </span>
-            <span className="flex items-center gap-1.5">
+            <span>
               <span className="h-2.5 w-2.5 rounded-sm bg-green-600" />
               ED Admits
             </span>
@@ -188,7 +188,7 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
         <h3 className="text-lg font-semibold mb-4 text-gray-800">Complete Admissions Data</h3>
         <div className="md:hidden divide-y divide-gray-100 border-y border-gray-100">
           {(showAllMobileRows ? newestFirst : newestFirst.slice(0, 4)).map((row) => (
-            <article key={`mobile-${row.fullYear}`} className="py-4 first:pt-2">
+            <article key={`mobile-${row.fullYear}`} className="year-card py-4 first:pt-2">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <h4 className="font-semibold" style={{ color: schoolColor }}>
                   {row.fullYear}
@@ -209,8 +209,8 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
                   ["Enrolled", formatNumber(row.enrolled)],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-xs uppercase tracking-wide text-gray-400">{label}</dt>
-                    <dd className="font-medium text-gray-700 mt-0.5">{value}</dd>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -218,24 +218,18 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
                 className={`grid ${hasEarlyDecision ? "grid-cols-3" : "grid-cols-1"} gap-2 text-sm mt-3 pt-3 border-t border-gray-100`}
               >
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-gray-400">Yield</dt>
-                  <dd className="font-medium text-gray-700 mt-0.5">
-                    {formatPercent(row.yieldRate == null ? undefined : row.yieldRate / 100)}
-                  </dd>
+                  <dt>Yield</dt>
+                  <dd>{formatPercent(row.yieldRate == null ? undefined : row.yieldRate / 100)}</dd>
                 </div>
                 {hasEarlyDecision && (
                   <>
                     <div>
-                      <dt className="text-xs uppercase tracking-wide text-gray-400">ED Apps</dt>
-                      <dd className="font-medium text-gray-700 mt-0.5">
-                        {row.edApplied != null ? formatNumber(row.edApplied) : "-"}
-                      </dd>
+                      <dt>ED Apps</dt>
+                      <dd>{row.edApplied != null ? formatNumber(row.edApplied) : "-"}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs uppercase tracking-wide text-gray-400">ED Admits</dt>
-                      <dd className="font-medium text-gray-700 mt-0.5">
-                        {row.edAdmitted != null ? formatNumber(row.edAdmitted) : "-"}
-                      </dd>
+                      <dt>ED Admits</dt>
+                      <dd>{row.edAdmitted != null ? formatNumber(row.edAdmitted) : "-"}</dd>
                     </div>
                   </>
                 )}
@@ -254,19 +248,19 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
         </div>
 
         <div className="hidden md:block overflow-x-auto">
-          <table className="data-table">
+          <table className="data-table numeric">
             <thead>
               <tr>
-                <th style={{ textAlign: "left" }}>Year</th>
-                <th style={{ textAlign: "right" }}>Applications</th>
-                <th style={{ textAlign: "right" }}>Admits</th>
-                <th style={{ textAlign: "right" }}>Enrolled</th>
-                <th style={{ textAlign: "right" }}>Accept Rate</th>
-                <th style={{ textAlign: "right" }}>Yield Rate</th>
+                <th>Year</th>
+                <th>Applications</th>
+                <th>Admits</th>
+                <th>Enrolled</th>
+                <th>Accept Rate</th>
+                <th>Yield Rate</th>
                 {hasEarlyDecision && (
                   <>
-                    <th style={{ textAlign: "right" }}>ED Apps</th>
-                    <th style={{ textAlign: "right" }}>ED Admits</th>
+                    <th>ED Apps</th>
+                    <th>ED Admits</th>
                   </>
                 )}
               </tr>
@@ -274,28 +268,22 @@ export default function AdmissionsTrendChart({ yearData, schoolColor }: Admissio
             <tbody>
               {newestFirst.map((row) => (
                 <tr key={row.fullYear}>
-                  <td className="year-cell" style={{ color: schoolColor, textAlign: "left" }}>
+                  <td className="year-cell" style={{ color: schoolColor }}>
                     {row.fullYear}
                   </td>
-                  <td style={{ textAlign: "right" }}>{formatNumber(row.applications)}</td>
-                  <td style={{ textAlign: "right" }}>{formatNumber(row.admitted)}</td>
-                  <td style={{ textAlign: "right" }}>{formatNumber(row.enrolled)}</td>
-                  <td style={{ textAlign: "right" }}>
+                  <td>{formatNumber(row.applications)}</td>
+                  <td>{formatNumber(row.admitted)}</td>
+                  <td>{formatNumber(row.enrolled)}</td>
+                  <td>
                     {formatPercent(
                       row.acceptanceRate == null ? undefined : row.acceptanceRate / 100,
                     )}
                   </td>
-                  <td style={{ textAlign: "right" }}>
-                    {formatPercent(row.yieldRate == null ? undefined : row.yieldRate / 100)}
-                  </td>
+                  <td>{formatPercent(row.yieldRate == null ? undefined : row.yieldRate / 100)}</td>
                   {hasEarlyDecision && (
                     <>
-                      <td style={{ textAlign: "right" }}>
-                        {row.edApplied != null ? formatNumber(row.edApplied) : "-"}
-                      </td>
-                      <td style={{ textAlign: "right" }}>
-                        {row.edAdmitted != null ? formatNumber(row.edAdmitted) : "-"}
-                      </td>
+                      <td>{row.edApplied != null ? formatNumber(row.edApplied) : "-"}</td>
+                      <td>{row.edAdmitted != null ? formatNumber(row.edAdmitted) : "-"}</td>
                     </>
                   )}
                 </tr>

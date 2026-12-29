@@ -1,4 +1,4 @@
-import { ucDataByYear, availableUCYears } from "@/data/uc/index";
+import { availableUCYears } from "@/data/uc/index";
 import { Links } from "@/components/Discovery";
 import { ucCampuses, ucFields } from "@/lib/ucGuides";
 import UCPageClient from "./UCPageClient";
@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 export default function UCPage() {
   return (
     <>
-      <UCPageClient dataByYear={ucDataByYear} availableYears={availableUCYears} />
+      <UCPageClient />
       <section className="max-w-6xl mx-auto px-4 pb-12 space-y-4">
         <h2 className="text-xl font-semibold">Acceptance rates by campus</h2>
         <Links items={ucCampuses} />

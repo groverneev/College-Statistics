@@ -125,6 +125,96 @@ body {
   color: #444444;
 }
 
+/* Table alignment lives here rather than on each cell: these tables are repeated in page HTML. */
+.data-table.numeric :is(th, td) {
+  text-align: right;
+}
+
+.data-table.factor-table {
+  table-layout: fixed;
+}
+
+.data-table.factor-table :is(th, td) {
+  text-align: center;
+}
+
+.data-table:is(.numeric, .factor-table) :is(th, td):first-child {
+  text-align: left;
+}
+
+.factor-table .factor-group {
+  background-color: var(--school-tint);
+  border-top: 2px solid var(--school-line);
+}
+
+.data-table.factor-table .factor-group td {
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--school);
+}
+
+.factor-table [role="img"] {
+  color: var(--school);
+  opacity: 0.85;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.chart-legend {
+  @apply mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs;
+  color: #4a4a4a;
+}
+
+.chart-legend > span {
+  @apply flex items-center gap-1.5;
+}
+
+.factor-list > div {
+  @apply grid grid-cols-[minmax(0,1fr)_6.25rem] items-start gap-3 px-3 py-3 text-sm;
+}
+
+.factor-list dt {
+  @apply min-w-0 leading-snug;
+  color: #4a4a4a;
+}
+
+.factor-list dd {
+  @apply text-right text-xs font-medium leading-snug;
+  color: var(--school);
+}
+
+.year-card dt {
+  @apply text-xs uppercase tracking-wide text-gray-400;
+}
+
+.year-card dd {
+  @apply font-medium mt-0.5;
+  color: #4a4a4a;
+}
+
+.save-icon-button {
+  @apply flex h-11 w-11 items-center justify-center rounded-full transition-colors text-gray-400 hover:text-gray-600 hover:bg-gray-100;
+}
+
+.save-icon-button.saved {
+  @apply text-blue-600 bg-blue-50 hover:bg-blue-100;
+}
+
+.bookmark-icon {
+  @apply w-4 h-4;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.saved > .bookmark-icon {
+  fill: currentColor;
+}
+
 .text-gray-800,
 .text-gray-900 {
   color: #1a1a1a !important;

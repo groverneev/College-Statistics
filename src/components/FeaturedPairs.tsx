@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "@/components/HoverLink";
-import { schoolCardMap } from "@/data/schools";
+import { schoolCards } from "@/data/school-index.generated";
 import { featuredPairs, resolvePairColors, shortName } from "@/lib/collegeLinks";
 import { formatNumber, formatPercent } from "@/utils/dataHelpers";
 import { Links } from "./Discovery";
 
+const schoolCardMap = Object.fromEntries(schoolCards.map((card) => [card.slug, card]));
+
+// A client component so each card reaches the browser as HTML only, not again as serialized markup.
 export default function FeaturedPairs({
   limit = featuredPairs.length,
   variant = "chips",

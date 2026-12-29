@@ -182,14 +182,14 @@ export default function TestScoresTrendChart({ yearData, schoolColor }: TestScor
               )}
             </DeferredChart>
           </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
+          <div className="chart-legend">
             {hasReportedMedian && (
-              <span className="flex items-center gap-1.5">
+              <span>
                 <span className="h-0.5 w-4 bg-blue-600" />
                 Median
               </span>
             )}
-            <span className="flex items-center gap-1.5">
+            <span>
               <span
                 className="h-2.5 w-4 rounded-sm opacity-30"
                 style={{ backgroundColor: schoolColor }}
@@ -288,15 +288,15 @@ export default function TestScoresTrendChart({ yearData, schoolColor }: TestScor
               )}
             </DeferredChart>
           </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
-            <span className="flex items-center gap-1.5">
+          <div className="chart-legend">
+            <span>
               <span
                 className="h-2.5 w-4 rounded-sm opacity-40"
                 style={{ backgroundColor: READING_COLOR }}
               />
               Reading &amp; Writing
             </span>
-            <span className="flex items-center gap-1.5">
+            <span>
               <span
                 className="h-2.5 w-4 rounded-sm opacity-40"
                 style={{ backgroundColor: MATH_COLOR }}

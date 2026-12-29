@@ -7,6 +7,7 @@ import { getSchoolColor, schoolCardMap, schoolCards, schoolDataMap } from "@/dat
 import { pageMetadata } from "@/lib/seo";
 import { getLatestYear } from "@/utils/dataHelpers";
 import { buildSchoolChanges, buildSchoolRankings, getSimilarSchools } from "@/utils/schoolInsights";
+import { packSchoolPageData, toSchoolPageData } from "@/utils/schoolPageData";
 import { buildSchoolDescription, buildSchoolSummary } from "@/utils/schoolSummary";
 import SchoolPageClient from "./SchoolPageClient";
 
@@ -83,7 +84,7 @@ export default async function SchoolPage({ params }: PageProps) {
   return (
     <SchoolPageClient
       related={related}
-      schoolData={schoolData}
+      packedSchool={packSchoolPageData(toSchoolPageData(schoolData))}
       schoolColor={schoolColor}
       summary={[...buildSchoolSummary(schoolData), ...rankings]}
       changes={buildSchoolChanges(schoolData)}
