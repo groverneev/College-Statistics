@@ -4,7 +4,8 @@ import { trends } from "@/data/trends/index";
 import { getStoryComponent } from "@/data/trends/storyRegistry";
 import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 
-const AUTHOR = "Neev Grover";
+// DIAMOND_CHALLENGE_ANONYMIZE: Original line: const AUTHOR = "Neev Grover";
+const AUTHOR = SITE_NAME;
 
 // Unknown slugs get the static 404 page instead of an on-demand render.
 export const dynamicParams = false;
@@ -43,7 +44,8 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     description: story.seoDescription ?? story.preview,
     image: `${url}/opengraph-image`,
     datePublished: story.date,
-    author: { "@type": "Person", name: AUTHOR, url: `${SITE_URL}/about` },
+    // DIAMOND_CHALLENGE_ANONYMIZE: Original line: author: { "@type": "Person", name: AUTHOR, url: `${SITE_URL}/about` },
+    author: { "@type": "Organization", name: AUTHOR, url: `${SITE_URL}/about` },
     publisher,
     mainEntityOfPage: url,
   };

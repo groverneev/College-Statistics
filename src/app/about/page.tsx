@@ -1,4 +1,5 @@
-import Image from "next/image";
+// DIAMOND_CHALLENGE_ANONYMIZE: Restore `Image` import when re-enabling the creator section below.
+// import Image from "next/image";
 import Link from "@/components/HoverLink";
 import { pageMetadata } from "@/lib/seo";
 
@@ -10,6 +11,7 @@ export const metadata = pageMetadata({
 });
 
 export default function AboutPage() {
+  /* DIAMOND_CHALLENGE_ANONYMIZE: Restore socialLinks when re-enabling the creator section below.
   const socialLinks = [
     {
       href: "https://x.com/groverneev01",
@@ -28,13 +30,15 @@ export default function AboutPage() {
       label: "Website",
     },
   ];
+  */
 
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
       <div className="bg-gradient-to-r from-gray-800 to-gray-900 py-16 px-4 text-center text-white">
         <h1 className="text-4xl md:text-5xl font-bold mb-3">About</h1>
         <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-          Learn more about College Statistics and its creator
+          {/* DIAMOND_CHALLENGE_ANONYMIZE: Original text: "Learn more about College Statistics and its creator" */}
+          Learn more about College Statistics
         </p>
       </div>
 
@@ -59,6 +63,7 @@ export default function AboutPage() {
           </p>
         </section>
 
+        {/* DIAMOND_CHALLENGE_ANONYMIZE: Restore the "About the Creator" section below after the competition.
         <section className="card p-5 sm:p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">About the Creator</h2>
           <div className="flex flex-col md:flex-row gap-8">
@@ -114,6 +119,7 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
+        */}
 
         <div className="text-center mt-8">
           <Link

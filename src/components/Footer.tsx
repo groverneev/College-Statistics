@@ -7,6 +7,7 @@ export default function Footer() {
     { href: "/contact", label: "Contact" },
   ];
 
+  /* DIAMOND_CHALLENGE_ANONYMIZE: Restore socialLinks and the social icon block below after the competition.
   const socialLinks = [
     {
       href: "https://x.com/groverneev01",
@@ -54,6 +55,7 @@ export default function Footer() {
       ),
     },
   ];
+  */
 
   return (
     <footer
@@ -85,6 +87,7 @@ export default function Footer() {
             ))}
           </nav>
 
+          {/* DIAMOND_CHALLENGE_ANONYMIZE: Restore socialLinks icons below after the competition.
           <div className="-ml-2 flex items-center md:ml-0">
             {socialLinks.map((link) => (
               <a
@@ -99,10 +102,12 @@ export default function Footer() {
               </a>
             ))}
           </div>
+          */}
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-gray-500 md:flex-row md:justify-between">
-          <p>&copy; {new Date().getFullYear()} College Statistics · groverneev at gmail dot com</p>
+          {/* DIAMOND_CHALLENGE_ANONYMIZE: Original line: <p>&copy; {new Date().getFullYear()} College Statistics · groverneev at gmail dot com</p> */}
+          <p>&copy; {new Date().getFullYear()} College Statistics</p>
           <p>
             Data sourced from official Common Data Set reports. For informational purposes only.
           </p>

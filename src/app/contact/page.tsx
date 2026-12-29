@@ -43,6 +43,7 @@ export default function ContactPage() {
     }));
   };
 
+  /* DIAMOND_CHALLENGE_ANONYMIZE: Restore socialLinks when re-enabling the "Connect on Social" card below.
   const socialLinks = [
     {
       href: "https://x.com/groverneev01",
@@ -90,6 +91,7 @@ export default function ContactPage() {
       ),
     },
   ];
+  */
 
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
@@ -227,6 +229,7 @@ export default function ContactPage() {
           </div>
 
           <div className="space-y-6">
+            {/* DIAMOND_CHALLENGE_ANONYMIZE: Restore "Other Ways to Reach Me" and "Connect on Social" cards after the competition.
             <div className="card p-5 sm:p-8">
               <h2 className="text-2xl font-bold text-gray-800 mb-4">Other Ways to Reach Me</h2>
               <div className="space-y-4">
@@ -269,6 +272,7 @@ export default function ContactPage() {
                 ))}
               </div>
             </div>
+            */}
 
             <div className="card p-5 sm:p-8 bg-gray-800 text-black">
               <h2 className="text-xl font-bold mb-3">Found a Data Error?</h2>
