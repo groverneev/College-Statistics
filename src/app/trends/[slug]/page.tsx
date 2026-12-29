@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
+import Link from "@/components/HoverLink";
 import { trends } from "@/data/trends/index";
 import { getStoryComponent } from "@/data/trends/storyRegistry";
 import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+const AUTHOR = "Neev Grover";
 
 // Unknown slugs get the static 404 page instead of an on-demand render.
 export const dynamicParams = false;
@@ -40,7 +43,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     description: story.seoDescription ?? story.preview,
     image: `${url}/opengraph-image`,
     datePublished: story.date,
-    author: publisher,
+    author: { "@type": "Person", name: AUTHOR, url: `${SITE_URL}/about` },
     publisher,
     mainEntityOfPage: url,
   };
@@ -65,6 +68,11 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
         </h1>
         <p className="text-gray-300 text-lg max-w-2xl mx-auto mb-2">{story.subtitle}</p>
         <p className="text-gray-400 text-sm">
+          By{" "}
+          <Link href="/about" className="text-gray-200 hover:text-white hover:underline">
+            {AUTHOR}
+          </Link>
+          {" · "}
           <time dateTime={story.date}>
             {new Date(story.date).toLocaleDateString("en-US", {
               year: "numeric",
