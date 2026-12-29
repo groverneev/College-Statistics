@@ -154,6 +154,8 @@ import smithcollegeData from "./smithcollege.json";
 import lsuData from "./lsu.json";
 import tcuData from "./tcu.json";
 import universityofarkansasData from "./universityofarkansas.json";
+import americanuniversityData from "./americanuniversity.json";
+import universityatbuffaloData from "./universityatbuffalo.json";
 
 export interface SearchableSchool {
   name: string;
@@ -343,6 +345,8 @@ export const allSchools: SchoolData[] = [
   lsuData as SchoolData,
   tcuData as SchoolData,
   universityofarkansasData as SchoolData,
+  americanuniversityData as SchoolData,
+  universityatbuffaloData as SchoolData,
 ].map(withExactRates);
 
 export const SCHOOL_METADATA: Record<string, SchoolMetadata> = {
@@ -1304,6 +1308,18 @@ export const SCHOOL_METADATA: Record<string, SchoolMetadata> = {
     state: "AR",
     control: "public",
     color: "#9D2235",
+  },
+  americanuniversity: {
+    aliases: ["AU", "American"],
+    state: "DC",
+    control: "private",
+    color: "#004FA2",
+  },
+  universityatbuffalo: {
+    aliases: ["UB", "SUNY Buffalo", "Buffalo", "SUNY at Buffalo"],
+    state: "NY",
+    control: "public",
+    color: "#005BBB",
   },
 };
 

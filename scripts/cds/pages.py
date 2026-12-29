@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import write_json  # noqa: E402
 
 WANTED = ["B1", "B2", "C1", "C7", "C9", "C21", "C22", "F1", "G1", "G5", "H1", "H2", "H2A"]
-HEADING = re.compile(r"^\s*([A-J]\d{1,2}A?)(?:[.:)\s]|$)", re.MULTILINE)
+HEADING = re.compile(r"^\s*(?:CDS[\s-]+)?([A-J]\d{1,2}A?)(?:[.:)\s]|$)", re.MULTILINE)
 LOOSE_HEADING = re.compile(r"([A-J]\d{1,2}A?) {2,}\S")
 SCANNED_CHARS = 80
 

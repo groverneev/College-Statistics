@@ -42,7 +42,7 @@ def main() -> None:
     at = imports[-1].end()
     source = source[:at] + f'import {name} from "./{args.slug}.json";\n' + source[at:]
 
-    array_end = re.search(r"(export const allSchools: SchoolData\[\] = \[\n(?:.*\n)*?)\];", source)
+    array_end = re.search(r"(export const allSchools: SchoolData\[\] = \[\n(?:.*\n)*?)\](?:\.map\([^)]+\))?;", source)
     if not array_end:
         raise SystemExit("could not find allSchools array")
     at = array_end.end(1)
