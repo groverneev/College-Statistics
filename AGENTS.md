@@ -10,6 +10,10 @@ Next.js application for publishing Common Data Set statistics.
 - Do not write data-update notes or reports anywhere in the repo (no `docs/` files). Summarize what you did in your final message only.
 - On individual school pages (`src/app/[school]`), don't add source or methodology info (source labels, footnotes, caveats under charts) without asking first. This rule doesn't apply to other pages, such as trend stories.
 
+## Comparison Pages and Google
+
+In December 2026 we opened more college comparison pages to search engines (20 to 120) and began manually requesting indexing for the new ones in Google Search Console, a few each day. The rest stay `noindex` until these earn clicks. The lists are in `src/lib/featuredPairs.ts`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
