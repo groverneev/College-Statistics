@@ -1,6 +1,12 @@
 import type { SchoolCardData } from "@/data/schools";
 import type { SchoolData, YearData } from "@/lib/types";
-import { formatCurrency, formatNumber, formatPercent, getSortedYears } from "@/utils/dataHelpers";
+import {
+  formatCurrency,
+  formatNumber,
+  formatPercent,
+  getSortedYears,
+  latestReported,
+} from "@/utils/dataHelpers";
 
 const STATE_NAMES: Record<string, string> = {
   AL: "Alabama",
@@ -192,6 +198,22 @@ export function buildSchoolRankings(school: SchoolCardData, cards: SchoolCardDat
  * so 4% vs. 5% counts as close as 40% vs. 50%), nudged toward the same state and the same
  * public/private control.
  */
+/**
+ * Fills a missing acceptance rate from the newest year that reported one. Without a rate a school
+ * cannot be matched, which would leave its page with no similar schools and none linking to it.
+ */
+export function withLatestRates(
+  cards: SchoolCardData[],
+  schools: Record<string, SchoolData>,
+): SchoolCardData[] {
+  return cards.map((card) => {
+    if (card.acceptanceRate !== null) return card;
+    const years = schools[card.slug]?.years ?? {};
+    const rate = latestReported(years, (data) => data.admissions.acceptanceRate);
+    return { ...card, acceptanceRate: rate?.value ?? null };
+  });
+}
+
 export function getSimilarSchools(
   school: SchoolCardData,
   cards: SchoolCardData[],

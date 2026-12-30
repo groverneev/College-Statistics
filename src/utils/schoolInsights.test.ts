@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { SchoolCardData } from "@/data/schools";
 import type { SchoolData, YearData } from "@/lib/types";
-import { buildSchoolChanges, buildSchoolRankings, getSimilarSchools } from "@/utils/schoolInsights";
+import { schoolCards, schoolDataMap } from "@/data/schools";
+import {
+  buildSchoolChanges,
+  buildSchoolRankings,
+  getSimilarSchools,
+  withLatestRates,
+} from "@/utils/schoolInsights";
 
 const year = (applied: number, totalCOA: number, yieldRate: number): YearData => ({
   admissions: { applied, yield: yieldRate },
@@ -86,4 +92,12 @@ describe("getSimilarSchools", () => {
   test("returns nothing when the school has no acceptance rate", () => {
     expect(getSimilarSchools(card("x", null), [card("y", 0.1)])).toEqual([]);
   });
+});
+
+test("every college is listed as similar to at least one other", () => {
+  const cards = withLatestRates(schoolCards, schoolDataMap);
+  const linked = new Set(
+    cards.flatMap((card) => getSimilarSchools(card, cards).map(({ slug }) => slug)),
+  );
+  expect(cards.filter(({ slug }) => !linked.has(slug)).map(({ slug }) => slug)).toEqual([]);
 });

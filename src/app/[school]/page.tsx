@@ -6,7 +6,12 @@ import { notFound } from "next/navigation";
 import { getSchoolColor, schoolCardMap, schoolCards, schoolDataMap } from "@/data/schools";
 import { pageMetadata } from "@/lib/seo";
 import { getLatestYear } from "@/utils/dataHelpers";
-import { buildSchoolChanges, buildSchoolRankings, getSimilarSchools } from "@/utils/schoolInsights";
+import {
+  buildSchoolChanges,
+  buildSchoolRankings,
+  getSimilarSchools,
+  withLatestRates,
+} from "@/utils/schoolInsights";
 import { packSchoolPageData, toSchoolPageData } from "@/utils/schoolPageData";
 import { buildSchoolDescription, buildSchoolSummary } from "@/utils/schoolSummary";
 import SchoolPageClient from "./SchoolPageClient";
@@ -19,6 +24,8 @@ export function generateStaticParams() {
     school: school,
   }));
 }
+
+const matchCards = withLatestRates(schoolCards, schoolDataMap);
 
 interface PageProps {
   params: Promise<{ school: string }>;
@@ -49,7 +56,8 @@ export default async function SchoolPage({ params }: PageProps) {
   const schoolColor = getSchoolColor(schoolData.slug);
   const card = schoolCardMap[schoolData.slug];
   const rankings = card ? buildSchoolRankings(card, schoolCards) : [];
-  const similarSchools = card ? getSimilarSchools(card, schoolCards) : [];
+  const matchCard = matchCards.find((c) => c.slug === schoolSlug);
+  const similarSchools = matchCard ? getSimilarSchools(matchCard, matchCards) : [];
 
   const campus = ucCampuses.find((c) => ucProfiles[c.code] === schoolSlug);
   const featuredPeers = featuredPairs.flatMap((pair) => {
