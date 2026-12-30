@@ -7,7 +7,8 @@ import { csuGuides } from "@/lib/csuGuides";
 import { featuredPairs } from "@/lib/collegeLinks";
 import { SITE_URL } from "@/lib/seo";
 
-// Files that shape every school page, so a template change counts as an update to each one.
+// Files that shape every school page. They only count toward the comparison dates: school pages are
+// dated by their own data, so a layout edit does not mark every college as updated.
 const SCHOOL_TEMPLATE = [
   "src/app/[school]",
   "src/utils/schoolSummary.ts",
@@ -27,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  const lastCommitDate = lastCommitDates("src/data/schools", SCHOOL_TEMPLATE);
+  const lastCommitDate = lastCommitDates("src/data/schools", []);
   const schoolPages: MetadataRoute.Sitemap = allSchools.map((school) => ({
     url: `${SITE_URL}/${school.slug}`,
     lastModified: lastCommitDate(`src/data/schools/${school.slug}.json`),
