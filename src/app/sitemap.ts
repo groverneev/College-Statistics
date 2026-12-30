@@ -4,16 +4,8 @@ import { trends } from "@/data/trends/index";
 import { lastCommitDates, latestCommitDate } from "@/lib/gitDates";
 import { ucCampuses, ucFields } from "@/lib/ucGuides";
 import { csuGuides } from "@/lib/csuGuides";
-import { featuredPairs } from "@/lib/collegeLinks";
+import { indexedPairs } from "@/lib/featuredPairs";
 import { SITE_URL } from "@/lib/seo";
-
-// Files that shape every school page. They only count toward the comparison dates: school pages are
-// dated by their own data, so a layout edit does not mark every college as updated.
-const SCHOOL_TEMPLATE = [
-  "src/app/[school]",
-  "src/utils/schoolSummary.ts",
-  "src/utils/schoolInsights.ts",
-];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -28,10 +20,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
+  // School and comparison pages are dated by their own schools' data, so a layout edit or an update
+  // to one college does not mark every page as updated.
   const lastCommitDate = lastCommitDates("src/data/schools", []);
+  const schoolDate = (slug: string) => lastCommitDate(`src/data/schools/${slug}.json`);
   const schoolPages: MetadataRoute.Sitemap = allSchools.map((school) => ({
     url: `${SITE_URL}/${school.slug}`,
-    lastModified: lastCommitDate(`src/data/schools/${school.slug}.json`),
+    lastModified: schoolDate(school.slug),
     changeFrequency: "monthly",
     priority: 0.9,
   }));
@@ -43,7 +38,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const latestSchoolUpdate = latestCommitDate(["src/data/schools", ...SCHOOL_TEMPLATE]);
   const ucLastMod = latestCommitDate(["src/data/uc", "src/app/uc", "src/lib/ucGuides.ts"]);
   const csuLastMod = latestCommitDate(["src/data/csu", "src/app/csu", "src/lib/csuGuides.ts"]);
 
@@ -61,9 +55,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const comparisonPages: MetadataRoute.Sitemap = featuredPairs.map((pair) => ({
+  const comparisonPages: MetadataRoute.Sitemap = indexedPairs.map((pair) => ({
     url: `${SITE_URL}/compare/${pair}`,
-    lastModified: latestSchoolUpdate,
+    lastModified: pair
+      .split("-vs-")
+      .map(schoolDate)
+      .reduce((a, b) => (a && b ? (a > b ? a : b) : (a ?? b))),
     changeFrequency: "monthly",
     priority: 0.7,
   }));

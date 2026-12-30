@@ -9,6 +9,15 @@ export function getLatestYear(school: SchoolData): string | null {
   return years.length > 0 ? years[years.length - 1] : null;
 }
 
+/** Newest year both schools have reported. */
+export function getLatestSharedYear(a: SchoolData, b: SchoolData): string | null {
+  return (
+    getSortedYears(a)
+      .filter((year) => b.years[year])
+      .at(-1) ?? null
+  );
+}
+
 export function getLatestYearData(school: SchoolData): YearData | null {
   const latestYear = getLatestYear(school);
   return latestYear ? (school.years[latestYear] ?? null) : null;

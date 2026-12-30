@@ -41,6 +41,7 @@ interface SchoolPageClientProps {
   changes: string[];
   similarSchools: SchoolCardData[];
   related: Destination[];
+  comparisons: Destination[];
 }
 
 type AdmissionsFactorRow = [label: string, importance: AdmissionsFactorImportance];
@@ -148,6 +149,7 @@ export default function SchoolPageClient({
   changes,
   similarSchools,
   related,
+  comparisons,
 }: SchoolPageClientProps) {
   const schoolData = useMemo(() => unpackSchoolPageData(packedSchool), [packedSchool]);
   const { data: session } = useSession();
@@ -429,7 +431,7 @@ export default function SchoolPageClient({
 
         {related.length > 0 && (
           <section className="card p-4 sm:p-6 mt-8" style={{ backgroundColor: "#ffffff" }}>
-            <h2 className="text-lg font-semibold text-gray-800 mb-3">Comparisons & Guides</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-3">Guides & Trends</h2>
             <Links items={related} />
           </section>
         )}
@@ -457,6 +459,12 @@ export default function SchoolPageClient({
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+        {comparisons.length > 0 && (
+          <section className="card p-4 sm:p-6 mt-8" style={{ backgroundColor: "#ffffff" }}>
+            <h2 className="text-lg font-semibold text-gray-800 mb-3">Side-by-Side Comparisons</h2>
+            <Links items={comparisons} />
           </section>
         )}
       </div>

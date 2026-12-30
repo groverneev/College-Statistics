@@ -89,6 +89,8 @@ Run `bun install --frozen-lockfile` first if `node_modules` is missing. `bun run
 
 Use the school's official primary color, the two-letter state of the main campus, and whether it is public or private (CDS A2). Then start `bun run dev`, open `/<slug>` (or curl it if the browser preview is unavailable), and confirm every chart has data and the headline numbers match the newest `final.json`.
 
+For a new college, add its real rivals (usually 2 to 8) to `unindexedPairs` in `src/lib/featuredPairs.ts`, following the comment at the top of that file. Only pairs in `indexedPairs` are open to search engines; ask before adding there.
+
 ## 9. Report
 
 Report the years published, the years missing and why, every value you resolved by hand (with page numbers), and any remaining warnings.

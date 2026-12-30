@@ -1352,8 +1352,11 @@ export interface SchoolCardData {
   control: SchoolControl;
 }
 
-function toSchoolCardData(school: SchoolData): SchoolCardData | null {
-  const latestYear = getLatestYear(school);
+/** Figures as of `latestYear`, the newest one unless an earlier year is asked for. */
+export function toSchoolCardData(
+  school: SchoolData,
+  latestYear = getLatestYear(school),
+): SchoolCardData | null {
   const latest = latestYear ? school.years[latestYear] : null;
   const yearRange = getSchoolYearRange(school);
   if (!latest || !yearRange) return null;
@@ -1382,7 +1385,7 @@ function toSchoolCardData(school: SchoolData): SchoolCardData | null {
 }
 
 export const schoolCards: SchoolCardData[] = allSchools
-  .map(toSchoolCardData)
+  .map((school) => toSchoolCardData(school))
   .filter((card): card is SchoolCardData => card !== null);
 
 export const schoolCardMap: Record<string, SchoolCardData> = Object.fromEntries(

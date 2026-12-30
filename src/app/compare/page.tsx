@@ -32,7 +32,7 @@ export default function ComparePage() {
               Popular College Comparisons
             </h2>
           </div>
-          <FeaturedPairs variant="cards" />
+          <FeaturedPairs variant="cards" pageSize={24} />
         </section>
       </div>
     </div>

@@ -2,25 +2,34 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/HoverLink";
 import ComparePicker from "@/components/ComparePicker";
 import CompareBreakdown, { type ComparisonRow } from "@/components/CompareBreakdown";
+import CompareFactors from "@/components/CompareFactors";
 import CompareTrendCharts, { type CompareTrendPoint } from "@/components/CompareTrendCharts";
 import FeaturedPairs from "@/components/FeaturedPairs";
 import { getSchoolColor, SCHOOL_METADATA, schoolDataMap } from "@/data/schools";
 import {
-  featuredPairs,
-  featuredPairSet,
+  featuredPairsFor,
+  indexedPairSet,
   pairSlug,
   resolvePairColors,
   shortName,
 } from "@/lib/collegeLinks";
+import { featuredPairs } from "@/lib/featuredPairs";
 import { pageMetadata } from "@/lib/seo";
 import {
   formatCurrency,
   formatNumber,
   formatPercent,
+  getLatestSharedYear,
   getSchoolYearRange,
   getSortedYears,
   recentSatComposite,
 } from "@/utils/dataHelpers";
+import {
+  buildCompareAnswer,
+  buildCompareDescription,
+  buildCompareDetails,
+  compareFactors,
+} from "@/utils/compareSummary";
 import type { SchoolData } from "@/lib/types";
 
 type Props = { params: Promise<{ pair: string }> };
@@ -42,27 +51,24 @@ function comparison(pair: string) {
   const canonical = pairSlug(a, b);
   const [leftSlug, rightSlug] = canonical.split("-vs-");
   const schools: [SchoolData, SchoolData] = [schoolDataMap[leftSlug], schoolDataMap[rightSlug]];
-  const shared = getSortedYears(schools[0])
-    .filter((y) => schools[1].years[y])
-    .at(-1);
+  const shared = getLatestSharedYear(...schools);
   if (!shared) notFound();
   const title = `${shortName(schools[0])} vs. ${shortName(schools[1])}`;
-  const rates = schools.map((s) => s.years[shared].admissions.acceptanceRate);
-  const intro = rates.every((v) => v != null)
-    ? `In ${shared}, ${shortName(schools[0])} admitted ${formatPercent(rates[0])} of applicants and ${shortName(schools[1])} admitted ${formatPercent(rates[1])}.`
-    : `Compare admissions, test scores, costs, and financial aid for ${shared}.`;
-  return { title, intro, schools, shared, canonical };
+  const answer = buildCompareAnswer(schools, shared);
+  return { title, answer, schools, shared, canonical };
 }
 
 export async function generateMetadata({ params }: Props) {
   const { pair } = await params;
-  const { title, intro, canonical } = comparison(pair);
+  const { title, answer, schools, shared, canonical } = comparison(pair);
   const metadata = pageMetadata({
-    title: `${title}: Acceptance Rates, SAT Scores & Costs – College Statistics`,
-    description: `${intro} Compare class sizes, SAT scores, financial aid and admissions trends.`,
+    title: answer
+      ? `${title} Acceptance Rate: Which Is Harder?`
+      : `${title}: Acceptance Rates, SAT Scores & Costs – College Statistics`,
+    description: buildCompareDescription(schools, shared),
     path: `/compare/${canonical}`,
   });
-  if (!featuredPairSet.has(canonical)) {
+  if (!indexedPairSet.has(canonical)) {
     return { ...metadata, robots: { index: false, follow: true } };
   }
   return metadata;
@@ -97,7 +103,7 @@ function tuitionAndFees(school: SchoolData, shared: string): number | null {
 
 export default async function PairPage({ params }: Props) {
   const { pair } = await params;
-  const { schools, title, intro, shared, canonical } = comparison(pair);
+  const { schools, title, answer, shared, canonical } = comparison(pair);
   if (pair !== canonical) {
     permanentRedirect(`/compare/${canonical}`);
   }
@@ -264,11 +270,13 @@ export default async function PairPage({ params }: Props) {
     { title: "Costs & Financial Aid", rows: costRows },
   ];
 
-  const relatedPairs = featuredPairs.filter((p) => {
-    if (p === canonical) return false;
-    const parts = p.split("-vs-");
-    return parts.includes(left.slug) || parts.includes(right.slug);
-  });
+  const factors = compareFactors(schools, shared);
+
+  const relatedPairs = [left, right].flatMap(({ slug }) =>
+    featuredPairsFor(slug)
+      .filter((p) => p !== canonical)
+      .slice(0, 3),
+  );
 
   return (
     <div className="min-h-screen" style={{ background: "#f5f5f5" }}>
@@ -332,7 +340,9 @@ export default async function PairPage({ params }: Props) {
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-balance">{title}</h1>
-            <p className="mt-2 sm:mt-3 text-gray-300 text-sm sm:text-lg leading-relaxed">{intro}</p>
+            <p className="mt-2 sm:mt-3 text-gray-300 text-sm sm:text-lg leading-relaxed">
+              Admissions, test scores, costs, and financial aid for {shared}.
+            </p>
           </div>
         </div>
       </div>
@@ -344,6 +354,21 @@ export default async function PairPage({ params }: Props) {
           right={right.slug}
           currentPair={canonical}
         />
+
+        {answer && (
+          <section
+            className="card p-4 sm:p-6 border border-gray-200"
+            style={{ backgroundColor: "#ffffff" }}
+          >
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-800 text-balance">
+              Is {leftShort} or {rightShort} harder to get into?
+            </h2>
+            <p className="mt-2 max-w-3xl font-medium leading-relaxed text-gray-900">{answer}</p>
+            <p className="mt-2 max-w-3xl leading-relaxed text-gray-600">
+              {buildCompareDetails(schools, shared).join(" ")}
+            </p>
+          </section>
+        )}
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {kpiCards.map((card) => (
@@ -389,6 +414,14 @@ export default async function PairPage({ params }: Props) {
             </div>
           ))}
         </div>
+
+        {factors && (
+          <CompareFactors
+            left={{ slug: left.slug, name: left.name, shortName: leftShort, color: colorA }}
+            right={{ slug: right.slug, name: right.name, shortName: rightShort, color: colorB }}
+            {...factors}
+          />
+        )}
 
         <CompareTrendCharts
           left={{ slug: left.slug, name: left.name, shortName: leftShort, color: colorA }}
@@ -443,7 +476,7 @@ export default async function PairPage({ params }: Props) {
               <p className="section-label mb-1">Keep Exploring</p>
               <h2 className="text-xl font-semibold text-gray-800">Related Comparisons</h2>
             </div>
-            <FeaturedPairs variant="cards" pairs={relatedPairs} limit={3} />
+            <FeaturedPairs variant="cards" pairs={relatedPairs} />
           </section>
         )}
       </div>

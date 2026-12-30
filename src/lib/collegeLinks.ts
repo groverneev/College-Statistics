@@ -1,31 +1,17 @@
-export const featuredPairs = [
-  "ucla-vs-ucberkeley",
-  "harvard-vs-yale",
-  "mit-vs-stanford",
-  "ucla-vs-usc",
-  "ucsandiego-vs-uci",
-  "brown-vs-dartmouth",
-  "princeton-vs-harvard",
-  "duke-vs-northwestern",
-  "mit-vs-caltech",
-  "cornell-vs-upenn",
-  "harvard-vs-stanford",
-  "yale-vs-princeton",
-  "columbia-vs-nyu",
-  "columbia-vs-upenn",
-  "ucberkeley-vs-stanford",
-  "umich-vs-uva",
-  "georgiatech-vs-uiuc",
-  "ucsb-vs-ucdavis",
-  "bostoncollege-vs-bostonuniversity",
-  "amherstcollege-vs-williamscollege",
-];
+import { featuredPairs, indexedPairs } from "./featuredPairs";
 
-export const featuredPairSet = new Set(featuredPairs);
+const featuredPairSet = new Set(featuredPairs);
+export const indexedPairSet = new Set(indexedPairs);
 
 export function pairSlug(a: string, b: string) {
-  const featured = featuredPairs.find((pair) => pair === `${a}-vs-${b}` || pair === `${b}-vs-${a}`);
-  return featured ?? [a, b].sort().join("-vs-");
+  const [first, second] = [a, b].sort();
+  const reversed = `${second}-vs-${first}`;
+  return featuredPairSet.has(reversed) ? reversed : `${first}-vs-${second}`;
+}
+
+/** Featured comparisons that include a school. */
+export function featuredPairsFor(slug: string) {
+  return featuredPairs.filter((pair) => pair.split("-vs-").includes(slug));
 }
 
 const aliases: Record<string, string> = {

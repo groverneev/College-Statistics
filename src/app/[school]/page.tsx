@@ -1,5 +1,5 @@
 import { ucCampuses, ucProfiles } from "@/lib/ucGuides";
-import { featuredPairs, pairSlug, shortName } from "@/lib/collegeLinks";
+import { featuredPairsFor, shortName } from "@/lib/collegeLinks";
 import { reportRows } from "@/data/trends/international-enrollment/data";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -14,6 +14,7 @@ import {
 } from "@/utils/schoolInsights";
 import { packSchoolPageData, toSchoolPageData } from "@/utils/schoolPageData";
 import { buildSchoolDescription, buildSchoolSummary } from "@/utils/schoolSummary";
+import type { Destination } from "@/components/Discovery";
 import SchoolPageClient from "./SchoolPageClient";
 
 // Unknown slugs get the static 404 page instead of an on-demand render.
@@ -60,17 +61,16 @@ export default async function SchoolPage({ params }: PageProps) {
   const similarSchools = matchCard ? getSimilarSchools(matchCard, matchCards) : [];
 
   const campus = ucCampuses.find((c) => ucProfiles[c.code] === schoolSlug);
-  const featuredPeers = featuredPairs.flatMap((pair) => {
-    const parts = pair.split("-vs-");
-    return parts.includes(schoolSlug) ? parts.filter((s) => s !== schoolSlug) : [];
+  const comparisons = featuredPairsFor(schoolSlug).map((pair) => {
+    const other = pair.split("-vs-").find((s) => s !== schoolSlug)!;
+    return {
+      href: `/compare/${pair}`,
+      label: `${shortName(schoolData)} vs. ${shortName(schoolDataMap[other])}`,
+    };
   });
-  const related = featuredPeers.slice(0, 3).map((s) => ({
-    href: `/compare/${pairSlug(schoolSlug, s)}`,
-    label: `${shortName(schoolData)} vs. ${shortName(schoolDataMap[s])}`,
-  }));
-  if (related.length === 0) {
-    related.push({ href: "/compare", label: "Compare two colleges" });
-  }
+  if (comparisons.length > 0)
+    comparisons.push({ href: "/compare", label: "Compare any two colleges" });
+  const related: Destination[] = [];
   if (campus)
     related.push(
       { href: campus.href, label: "Acceptance rates by discipline" },
@@ -92,6 +92,7 @@ export default async function SchoolPage({ params }: PageProps) {
   return (
     <SchoolPageClient
       related={related}
+      comparisons={comparisons}
       packedSchool={packSchoolPageData(toSchoolPageData(schoolData))}
       schoolColor={schoolColor}
       summary={[...buildSchoolSummary(schoolData), ...rankings]}

@@ -1,10 +1,11 @@
 import { expect, test } from "bun:test";
 import { allSchools, schoolDataMap } from "@/data/schools";
-import { featuredPairs, pairSlug, shortName } from "./collegeLinks";
+import { featuredPairsFor, pairSlug, shortName } from "./collegeLinks";
+import { featuredPairs } from "./featuredPairs";
 import { csuGuides } from "./csuGuides";
 import { ucCampuses, ucFields, ucProfiles, ucRate, ucRows } from "./ucGuides";
 import { csuData } from "@/data/csu";
-import { recentSatComposite } from "@/utils/dataHelpers";
+import { getLatestSharedYear, recentSatComposite } from "@/utils/dataHelpers";
 
 test("comparisons have one URL in either order and distinct readable labels", () => {
   const names = allSchools.map(shortName);
@@ -14,8 +15,19 @@ test("comparisons have one URL in either order and distinct readable labels", ()
   for (const pair of featuredPairs) {
     const [a, b] = pair.split("-vs-");
     expect(pairSlug(b, a)).toBe(pair);
-    expect(Object.keys(schoolDataMap[a].years).some((y) => schoolDataMap[b].years[y])).toBe(true);
+    // The first 20 launched with hand-set URLs. Reversing any other would loop cached redirects.
+    if (featuredPairs.indexOf(pair) >= 20) expect(a < b).toBe(true);
+    // Each page answers which school is harder to get into, so both need a recent acceptance rate.
+    const shared = getLatestSharedYear(schoolDataMap[a], schoolDataMap[b])!;
+    expect(shared >= "2024-2025").toBe(true);
+    for (const slug of [a, b]) {
+      expect(schoolDataMap[slug].years[shared].admissions.acceptanceRate).toBeGreaterThan(0);
+      expect(featuredPairsFor(slug)).toContain(pair);
+    }
   }
+  expect(new Set(featuredPairs.map((p) => p.split("-vs-").sort().join())).size).toBe(
+    featuredPairs.length,
+  );
 });
 
 test("California guides have unique paths, multi-campus discipline pages and reciprocal links", () => {
